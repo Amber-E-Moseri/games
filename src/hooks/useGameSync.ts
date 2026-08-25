@@ -33,14 +33,24 @@ export function useGameSync(gameId: string | null | undefined) {
   useEffect(() => {
     if (!gameId) return
 
+    let isSubscribed = true
+    const channelName = `game:${gameId}`
+
+    // Clean up any existing channel with same name
+    const existing = supabase.getChannels().find(ch => ch.topic === channelName)
+    if (existing) {
+      existing.unsubscribe()
+      supabase.removeChannel(existing)
+    }
+
     // Subscribe to game row changes
     const gameChannel = supabase
-      .channel(`game:${gameId}`)
+      .channel(channelName)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'games', filter: `id=eq.${gameId}` },
         (payload) => {
-          if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
+          if (isSubscribed && (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT')) {
             setGame(payload.new as Game)
           }
         }
@@ -49,31 +59,33 @@ export function useGameSync(gameId: string | null | undefined) {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'players', filter: `game_id=eq.${gameId}` },
         async () => {
+          if (!isSubscribed) return
           // Re-fetch all players when any player changes
           const { data } = await supabase
             .from('players')
             .select('*')
             .eq('game_id', gameId)
             .order('created_at', { ascending: true })
-          if (data) setPlayers(data as Player[])
+          if (data && isSubscribed) setPlayers(data as Player[])
         }
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'guesses', filter: `game_id=eq.${gameId}` },
         async () => {
+          if (!isSubscribed) return
           // Re-fetch guesses for current round
           const currentRound = game?.current_round || 1
           const guesses = await getGuessesForRound(gameId, currentRound)
-          setCurrentRoundGuesses(guesses)
+          if (isSubscribed) setCurrentRoundGuesses(guesses)
         }
       )
       .subscribe()
 
     return () => {
-      gameChannel.unsubscribe().then(() => {
-        supabase.removeChannel(gameChannel)
-      })
+      isSubscribed = false
+      gameChannel.unsubscribe()
+      supabase.removeChannel(gameChannel)
     }
   }, [gameId]) // eslint-disable-line react-hooks/exhaustive-deps
 }
