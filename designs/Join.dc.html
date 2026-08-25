@@ -1,0 +1,188 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(160deg, #065f46 0%, #84cc16 100%);
+      min-height: 100vh;
+    }
+    a { color: #FFE082; }
+    a:hover { color: #f59e0b; }
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      gap: 28px;
+      position: relative;
+    }
+
+    .sparkle {
+      position: absolute;
+      font-size: 28px;
+      pointer-events: none;
+      animation: spin 4s linear infinite;
+    }
+    .sparkle-1 { top: 40px; left: 20px; animation-duration: 5s; }
+    .sparkle-2 { top: 60px; right: 30px; animation-duration: 7s; font-size: 20px; }
+    .sparkle-3 { bottom: 80px; left: 40px; animation-duration: 6s; font-size: 16px; }
+    @keyframes spin {
+      from { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.2); }
+      to { transform: rotate(360deg) scale(1); }
+    }
+
+    .hero {
+      text-align: center;
+      color: white;
+      animation: slideUp 0.5s ease both;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-icon { display: block; margin-bottom: 12px; animation: wiggle 1.5s ease-in-out infinite; }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+    .hero h1 { font-size: 30px; font-weight: 900; letter-spacing: -0.5px; }
+    .hero p { font-size: 14px; opacity: 0.85; margin-top: 6px; }
+
+    .card {
+      width: 100%;
+      max-width: 340px;
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: slideUp 0.5s 0.15s ease both;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .lbl {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #15803d;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 16px;
+      border: 2.5px solid #d1fae5;
+      border-radius: 14px;
+      font-size: 30px;
+      font-weight: 900;
+      color: #059669;
+      text-align: center;
+      letter-spacing: 0.22em;
+      background: #f0fdf4;
+      outline: none;
+      text-transform: uppercase;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .code-input:focus {
+      border-color: #059669;
+      box-shadow: 0 0 0 3px rgba(5,150,105,0.15);
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #d1fae5;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #14532d;
+      background: #f0fdf4;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .name-input:focus {
+      border-color: #059669;
+      box-shadow: 0 0 0 3px rgba(5,150,105,0.15);
+    }
+
+    .cta {
+      background: linear-gradient(135deg, #065f46, #84cc16);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 18px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      width: 100%;
+      touch-action: manipulation;
+      transition: transform 0.12s, box-shadow 0.12s;
+      min-height: 56px;
+      box-shadow: 0 6px 20px rgba(5,150,105,0.35);
+      letter-spacing: -0.2px;
+    }
+    .cta:active { transform: scale(0.95); }
+
+    .host-link {
+      text-align: center;
+      font-size: 14px;
+      color: rgba(255,255,255,0.75);
+      animation: slideUp 0.5s 0.3s ease both;
+    }
+    .host-link a { color: #FFE082; font-weight: 700; }
+  </style>
+</helmet>
+<div class="screen">
+  <div class="sparkle sparkle-1">✨</div>
+  <div class="sparkle sparkle-2">⭐</div>
+  <div class="sparkle sparkle-3">🌟</div>
+
+  <div class="hero">
+    <div class="hero-icon">
+      <svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <rect x="12" y="16" width="40" height="30" rx="3" fill="none" stroke="white" stroke-width="2.5"/>
+        <circle cx="22" cy="26" r="2.5" fill="white"/>
+        <circle cx="32" cy="32" r="2.5" fill="white"/>
+        <circle cx="42" cy="26" r="2.5" fill="white"/>
+        <path d="M32 38c-4 0-6-2-8-4" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M40 38c4 0 6-2 8-4" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <h1>Join a Game</h1>
+    <p>Enter your code and jump right in!</p>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <span class="lbl">Game code</span>
+      <input class="code-input" type="text" placeholder="A7B2KP" maxlength="6" />
+    </div>
+    <div class="field">
+      <span class="lbl">Your name</span>
+      <input class="name-input" type="text" placeholder="e.g. Jamie" />
+    </div>
+    <button class="cta">Join Game 🚀</button>
+  </div>
+
+  <p class="host-link">Want to host? <a href="#">Create a game</a></p>
+</div>
+</x-dc>
+<script data-dc-script data-props='{}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

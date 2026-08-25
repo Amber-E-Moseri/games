@@ -1,0 +1,179 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(160deg, #065f46 0%, #84cc16 100%);
+      min-height: 100vh;
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 24px;
+      gap: 20px;
+    }
+
+    .confetti-header {
+      text-align: center;
+      color: white;
+      animation: bounceIn 0.5s ease both;
+    }
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.6); }
+      70% { transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .confetti-icon { display: block; }
+    .confetti-header h2 { font-size: 26px; font-weight: 900; margin-top: 10px; }
+    .confetti-header p { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+
+    .winner-card {
+      width: 100%; max-width: 340px;
+      background: #FFE082;
+      border-radius: 24px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(251,191,36,0.4);
+      animation: slideUp 0.5s 0.15s ease both;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .winner-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #78350f; margin-bottom: 6px; }
+    .winner-name { font-size: 28px; font-weight: 900; color: #14532d; }
+    .winner-pts { font-size: 14px; font-weight: 700; color: #92400e; margin-top: 4px; }
+
+    .results-card {
+      width: 100%; max-width: 340px;
+      background: white;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      animation: slideUp 0.5s 0.25s ease both;
+    }
+    .results-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #6ee7b7; margin-bottom: 12px; }
+    .result-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0fdf4;
+    }
+    .result-row:last-child { border-bottom: none; }
+    .rank { font-size: 18px; font-weight: 900; color: #6ee7b7; width: 24px; text-align: center; flex-shrink: 0; }
+    .rank.first { color: #FFE082; }
+    .result-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, #6ee7b7, #84cc16);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 900; color: #14532d; flex-shrink: 0;
+    }
+    .result-info { flex: 1; min-width: 0; }
+    .result-name { font-size: 15px; font-weight: 700; color: #14532d; }
+    .result-detail { font-size: 12px; color: #6ee7b7; font-weight: 600; margin-top: 2px; }
+    .result-pts { font-size: 20px; font-weight: 900; color: #059669; }
+
+    .reveal-box {
+      width: 100%; max-width: 340px;
+      background: rgba(255,255,255,0.15);
+      border: 1.5px solid rgba(255,255,255,0.3);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      animation: slideUp 0.5s 0.35s ease both;
+      backdrop-filter: blur(8px);
+    }
+    .reveal-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.75); margin-bottom: 8px; }
+    .reveal-number { font-size: 52px; font-weight: 900; color: white; line-height: 1; }
+    .reveal-sub { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 6px; }
+
+    .cta {
+      width: 100%; max-width: 340px;
+      background: white; color: #059669;
+      border: none; border-radius: 16px;
+      padding: 18px; font-size: 17px; font-weight: 900;
+      cursor: pointer; touch-action: manipulation;
+      min-height: 58px; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      transition: transform 0.12s;
+      animation: slideUp 0.5s 0.4s ease both;
+    }
+    .cta:active { transform: scale(0.96); }
+  </style>
+</helmet>
+<div class="screen">
+  <div class="confetti-header">
+    <div class="confetti-icon">
+      <svg width="72" height="72" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+        <text x="36" y="50" font-size="60" text-anchor="middle" fill="white" font-weight="900">🎉</text>
+      </svg>
+    </div>
+    <h2>Round 1 Results!</h2>
+    <p>The secret number was revealed</p>
+  </div>
+
+  <div class="reveal-box">
+    <div class="reveal-label">Alex's secret number was</div>
+    <div class="reveal-number">37</div>
+    <div class="reveal-sub">Closest guess wins the round</div>
+  </div>
+
+  <div class="winner-card">
+    <div class="winner-tag">🏆 Round Winner</div>
+    <div class="winner-name">Morgan</div>
+    <div class="winner-pts">Guessed 40 — only 3 away! +1 point</div>
+  </div>
+
+  <div class="results-card">
+    <div class="results-title">All Guesses</div>
+    <div class="result-row">
+      <div class="rank first">🥇</div>
+      <div class="result-avatar">M</div>
+      <div class="result-info">
+        <div class="result-name">Morgan</div>
+        <div class="result-detail">Guessed 40 → 3 away</div>
+      </div>
+      <div class="result-pts">2 pts</div>
+    </div>
+    <div class="result-row">
+      <div class="rank">2</div>
+      <div class="result-avatar">A</div>
+      <div class="result-info">
+        <div class="result-name">Alex (you)</div>
+        <div class="result-detail">Guessed 52 → 15 away</div>
+      </div>
+      <div class="result-pts">0 pts</div>
+    </div>
+    <div class="result-row">
+      <div class="rank">3</div>
+      <div class="result-avatar">J</div>
+      <div class="result-info">
+        <div class="result-name">Jamie</div>
+        <div class="result-detail">Guessed 70 → 33 away</div>
+      </div>
+      <div class="result-pts">0 pts</div>
+    </div>
+  </div>
+
+  <button class="cta">Next Round →</button>
+</div>
+</x-dc>
+<script data-dc-script data-props='{}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

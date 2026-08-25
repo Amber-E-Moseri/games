@@ -1,0 +1,16 @@
+{
+  "artboards": [
+    { "file": "Main.dc.html",       "x": 0,    "y": 0,   "w": 375, "h": 667, "title": "Landing" },
+    { "file": "Setup.dc.html",      "x": 415,  "y": 0,   "w": 375, "h": 780, "title": "Host Setup" },
+    { "file": "Join.dc.html",       "x": 830,  "y": 0,   "w": 375, "h": 580, "title": "Join Game" },
+    { "file": "Lobby.dc.html",      "x": 0,    "y": 720, "w": 375, "h": 700, "title": "Lobby" },
+    { "file": "GameScreen.dc.html", "x": 415,  "y": 820, "w": 375, "h": 780, "title": "Game Screen" },
+    { "file": "GuessSubmit.dc.html","x": 830,  "y": 620, "w": 375, "h": 740, "title": "Guess & Submit" },
+    { "file": "Results.dc.html",    "x": 1245, "y": 0,   "w": 375, "h": 800, "title": "Round Results" },
+    { "file": "GameEnd.dc.html",    "x": 1245, "y": 850, "w": 375, "h": 780, "title": "Game Over" }
+  ],
+  "annotations": [
+    { "id": "flow-note", "x": 0, "y": -100, "w": 700, "text": "Number Guessing Game — Mobile-first screens (375px). All touch targets ≥ 56px. Vibrant indigo / purple / pink / yellow palette with animations." }
+  ],
+  "launch": { "view": "canvas" }
+}

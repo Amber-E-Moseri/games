@@ -1,0 +1,175 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(160deg, #065f46 0%, #84cc16 100%);
+      min-height: 100vh;
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px;
+      gap: 20px;
+    }
+
+    .header {
+      text-align: center;
+      color: white;
+      animation: slideDown 0.4s ease both;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .header-icon { display: block; animation: shake 0.6s 0.4s ease both; }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      75% { transform: rotate(10deg); }
+    }
+    .header h2 { font-size: 22px; font-weight: 900; margin-top: 8px; }
+    .header p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+
+    .card {
+      width: 100%;
+      max-width: 340px;
+      background: white;
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+      animation: popIn 0.4s 0.1s ease both;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .guess-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .guess-input {
+      flex: 1; min-width: 0;
+      font-size: 42px;
+      font-weight: 900;
+      color: #059669;
+      border: none;
+      outline: none;
+      text-align: center;
+      background: #f0fdf4;
+      border-radius: 14px;
+      padding: 12px 8px;
+      border: 2.5px solid #d1fae5;
+    }
+    .guess-input:focus { border-color: #059669; }
+
+    .lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #15803d; margin-bottom: 10px; display: block; }
+
+    .slider-track {
+      height: 10px; background: #d1fae5; border-radius: 5px;
+      position: relative; margin: 16px 0 8px;
+    }
+    .slider-fill {
+      position: absolute; top: 0; left: 35%; right: 20%;
+      height: 100%; background: linear-gradient(90deg, #059669, #84cc16);
+      border-radius: 5px;
+    }
+    .slider-thumb {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 28px; height: 28px; border-radius: 50%;
+      background: white; border: 3px solid #059669;
+      box-shadow: 0 2px 8px rgba(5,150,105,0.3);
+    }
+    .slider-thumb-center { left: calc(52% - 14px); }
+    .range-labels { display: flex; justify-content: space-between; font-size: 12px; color: #6ee7b7; font-weight: 700; }
+
+    .divider { height: 1px; background: #f3f4f6; margin: 14px 0; }
+
+    .cta {
+      background: linear-gradient(135deg, #065f46, #059669);
+      color: white; border: none; border-radius: 14px;
+      padding: 18px; font-size: 17px; font-weight: 900;
+      width: 100%; cursor: pointer; touch-action: manipulation;
+      min-height: 56px; box-shadow: 0 6px 20px rgba(5,150,105,0.3);
+      transition: transform 0.12s;
+    }
+    .cta:active { transform: scale(0.96); }
+
+    .opt-card {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(255,255,255,0.15);
+      border: 1.5px solid rgba(255,255,255,0.3);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      animation: popIn 0.4s 0.25s ease both;
+      backdrop-filter: blur(8px);
+    }
+    .opt-card p { font-size: 13px; color: rgba(255,255,255,0.9); margin-bottom: 12px; line-height: 1.5; }
+    .opt-btn {
+      background: rgba(255,255,255,0.2);
+      color: white; border: 1.5px solid rgba(255,255,255,0.4);
+      border-radius: 12px; padding: 12px 20px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      touch-action: manipulation; transition: transform 0.12s;
+    }
+    .opt-btn:active { transform: scale(0.95); }
+  </style>
+</helmet>
+<div class="screen">
+  <div class="header">
+    <div class="header-icon">
+      <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="28" cy="28" r="24" fill="white" opacity="0.2"/>
+        <path d="M20 28l6 6 16-16" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="28" cy="28" r="20" fill="none" stroke="white" stroke-width="2"/>
+      </svg>
+    </div>
+    <h2>Lock in your guess!</h2>
+    <p>All questions asked — time to commit</p>
+  </div>
+
+  <div class="card">
+    <span class="lbl">Your final guess</span>
+    <div class="guess-input-wrap">
+      <input class="guess-input" type="number" value="52" min="1" max="100" />
+    </div>
+
+    <span class="lbl">Or drag to pick</span>
+    <div class="slider-track">
+      <div class="slider-fill"></div>
+      <div class="slider-thumb slider-thumb-center"></div>
+    </div>
+    <div class="range-labels"><span>1</span><span>100</span></div>
+
+    <div class="divider"></div>
+
+    <button class="cta">Submit Guess ✅</button>
+  </div>
+
+  <div class="opt-card">
+    <p>Not confident? You can still opt out — but your current guess still counts and could win the round!</p>
+    <button class="opt-btn">Opt Out &amp; Submit</button>
+  </div>
+</div>
+</x-dc>
+<script data-dc-script data-props='{}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

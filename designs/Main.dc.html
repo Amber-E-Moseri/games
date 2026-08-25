@@ -1,0 +1,176 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(160deg, #065f46 0%, #059669 50%, #84cc16 100%);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    a { color: #FFE082; }
+    a:hover { color: #f59e0b; }
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      gap: 48px;
+      position: relative;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.25;
+      pointer-events: none;
+    }
+    .blob-1 { width: 200px; height: 200px; background: #FFE082; top: -60px; right: -60px; animation: float 6s ease-in-out infinite; }
+    .blob-2 { width: 160px; height: 160px; background: #06b6d4; bottom: 40px; left: -40px; animation: float 8s ease-in-out infinite reverse; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-20px) scale(1.05); }
+    }
+
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: slideUp 0.6s ease both;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-icon {
+      display: block;
+      animation: bounce 2.2s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-14px) rotate(3deg); }
+    }
+
+    .hero-title {
+      font-size: 46px;
+      font-weight: 900;
+      color: white;
+      line-height: 1;
+      letter-spacing: -1px;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .hero-sub {
+      font-size: 16px;
+      color: rgba(255,255,255,0.85);
+      font-weight: 500;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 300px;
+      animation: slideUp 0.6s 0.2s ease both;
+    }
+
+    .btn {
+      padding: 18px 24px;
+      border: none;
+      border-radius: 18px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: transform 0.12s, box-shadow 0.12s;
+      letter-spacing: -0.2px;
+    }
+    .btn:active { transform: scale(0.94); }
+
+    .btn-host {
+      background: #FFE082;
+      color: #14532d;
+      box-shadow: 0 6px 24px rgba(251,191,36,0.4);
+    }
+    .btn-join {
+      background: rgba(255,255,255,0.18);
+      color: white;
+      border: 2px solid rgba(255,255,255,0.35);
+      backdrop-filter: blur(10px);
+    }
+
+    .tagline {
+      color: rgba(255,255,255,0.6);
+      font-size: 13px;
+      text-align: center;
+      animation: slideUp 0.6s 0.35s ease both;
+    }
+  </style>
+</helmet>
+<div class="screen">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="hero">
+    <div class="hero-icon">
+      <svg width="88" height="88" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 8px 24px rgba(0,0,0,0.35));display:block">
+        <circle cx="44" cy="44" r="40" fill="#065f46"/>
+        <circle cx="44" cy="44" r="30" fill="#059669"/>
+        <circle cx="44" cy="44" r="20" fill="#6ee7b7"/>
+        <circle cx="44" cy="44" r="10" fill="#FFE082"/>
+        <circle cx="44" cy="44" r="4" fill="#f59e0b"/>
+        <line x1="69" y1="19" x2="49" y2="39" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="48" cy="40" r="2.5" fill="white"/>
+        <polygon points="69,19 77,11 77,21 68,22" fill="rgba(255,255,255,0.9)"/>
+        <rect x="73.5" y="7" width="4" height="10" rx="2" fill="#84cc16"/>
+      </svg>
+    </div>
+    <h1 class="hero-title">Number<br>Game</h1>
+    <p class="hero-sub">Guess your secret number first!</p>
+  </div>
+
+  <div class="buttons">
+    <button class="btn btn-host">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 2L2 8v10h5v-5h6v5h5V8L10 2z" stroke="#14532d" stroke-width="1.75" stroke-linejoin="round" fill="none"/>
+      </svg>
+      Host a Game
+    </button>
+    <button class="btn btn-join">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="4" width="16" height="12" rx="2.5" stroke="white" stroke-width="1.75" fill="none"/>
+        <circle cx="7" cy="9" r="1.5" fill="white"/>
+        <circle cx="10" cy="12" r="1.5" fill="white"/>
+        <circle cx="13" cy="9" r="1.5" fill="white"/>
+      </svg>
+      Join a Game
+    </button>
+  </div>
+
+  <p class="tagline">Perfect for Zoom, family nights &amp; more</p>
+</div>
+</x-dc>
+<script data-dc-script data-props='{}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

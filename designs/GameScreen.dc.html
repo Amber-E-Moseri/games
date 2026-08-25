@@ -1,0 +1,217 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0fdf4;
+    }
+
+    .screen { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .topbar {
+      background: linear-gradient(135deg, #065f46, #059669);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: slideDown 0.4s ease both;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .round-pill {
+      background: rgba(255,255,255,0.18);
+      border: 1.5px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+    }
+    .score-pill {
+      background: #FFE082;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #14532d;
+    }
+
+    .turn-banner {
+      background: white;
+      margin: 12px;
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: 0 3px 12px rgba(5,150,105,0.12);
+      animation: popIn 0.4s ease both;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .turn-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #6ee7b7; }
+    .turn-name { font-size: 22px; font-weight: 900; color: #059669; }
+    .turn-sub { font-size: 13px; color: #15803d; margin-top: 2px; }
+
+    .players-section { padding: 0 12px; flex: 1; }
+    .section-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #15803d; margin-bottom: 8px; }
+    .player-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .player-tile {
+      background: white;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(5,150,105,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: fadeUp 0.4s ease both;
+    }
+    .player-tile:nth-child(1) { animation-delay: 0.05s; }
+    .player-tile:nth-child(2) { animation-delay: 0.1s; }
+    .player-tile:nth-child(3) { animation-delay: 0.15s; }
+    .player-tile.active-turn {
+      border: 2.5px solid #059669;
+      box-shadow: 0 4px 16px rgba(5,150,105,0.2);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tile-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, #6ee7b7, #84cc16);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 900; color: #14532d;
+    }
+    .tile-name { font-size: 14px; font-weight: 700; color: #14532d; }
+    .tile-number {
+      font-size: 28px; font-weight: 900;
+      color: #059669; line-height: 1;
+    }
+    .tile-number.hidden { color: #d1fae5; font-size: 20px; }
+    .tile-pts { font-size: 11px; color: #6ee7b7; font-weight: 700; }
+
+    .slider-section {
+      background: white;
+      margin: 12px;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(5,150,105,0.1);
+      animation: popIn 0.4s 0.2s ease both;
+    }
+    .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .slider-title { font-size: 13px; font-weight: 800; color: #15803d; text-transform: uppercase; letter-spacing: 0.06em; }
+    .range-display {
+      font-size: 22px; font-weight: 900; color: #059669;
+    }
+    .slider-wrap { position: relative; padding: 8px 0; }
+    .track {
+      height: 8px; background: #d1fae5; border-radius: 4px; position: relative;
+    }
+    .fill {
+      position: absolute; top: 0; left: 20%; right: 30%;
+      height: 100%; background: linear-gradient(90deg, #059669, #84cc16);
+      border-radius: 4px;
+    }
+    .thumb {
+      position: absolute; top: 50%; width: 26px; height: 26px;
+      border-radius: 50%; background: white;
+      border: 3px solid #059669;
+      transform: translateY(-50%);
+      box-shadow: 0 2px 8px rgba(5,150,105,0.3);
+      cursor: pointer;
+    }
+    .thumb-l { left: calc(20% - 13px); }
+    .thumb-r { right: calc(30% - 13px); }
+
+    .cta-btn {
+      background: linear-gradient(135deg, #065f46, #059669);
+      color: white; border: none; border-radius: 14px;
+      padding: 16px; font-size: 16px; font-weight: 900;
+      width: 100%; touch-action: manipulation; cursor: pointer;
+      min-height: 54px; margin-top: 12px;
+      box-shadow: 0 4px 16px rgba(5,150,105,0.25);
+      transition: transform 0.12s;
+    }
+    .cta-btn:active { transform: scale(0.96); }
+
+    .opt-out-btn {
+      background: white; color: #15803d;
+      border: 2px solid #d1fae5; border-radius: 14px;
+      padding: 13px; font-size: 14px; font-weight: 700;
+      width: 100%; touch-action: manipulation; cursor: pointer;
+      margin-top: 8px; transition: transform 0.12s;
+    }
+    .opt-out-btn:active { transform: scale(0.96); }
+  </style>
+</helmet>
+<div class="screen">
+  <div class="topbar">
+    <div class="round-pill">Round 1 / 3</div>
+    <div style="color:white;font-size:13px;font-weight:700;">Turn 2 / 3</div>
+    <div class="score-pill">You: 0 pts</div>
+  </div>
+
+  <div class="turn-banner">
+    <div class="turn-label">It's their turn</div>
+    <div class="turn-name">Jamie</div>
+    <div class="turn-sub">Asking a question to figure out their number</div>
+  </div>
+
+  <div class="players-section">
+    <div class="section-label">Everyone's numbers</div>
+    <div class="player-grid">
+      <div class="player-tile">
+        <div class="tile-avatar">A</div>
+        <div class="tile-name">Alex (you)</div>
+        <div class="tile-number hidden">???</div>
+        <div class="tile-pts">0 pts</div>
+      </div>
+      <div class="player-tile active-turn">
+        <div class="tile-avatar">J</div>
+        <div class="tile-name">Jamie ✨</div>
+        <div class="tile-number">42</div>
+        <div class="tile-pts">0 pts</div>
+      </div>
+      <div class="player-tile">
+        <div class="tile-avatar">M</div>
+        <div class="tile-name">Morgan</div>
+        <div class="tile-number">78</div>
+        <div class="tile-pts">1 pt</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slider-section">
+    <div class="slider-header">
+      <span class="slider-title">Your guess range</span>
+      <span class="range-display">20 – 70</span>
+    </div>
+    <div class="slider-wrap">
+      <div class="track">
+        <div class="fill"></div>
+        <div class="thumb thumb-l"></div>
+        <div class="thumb thumb-r"></div>
+      </div>
+    </div>
+    <button class="cta-btn">Lock in my Guess</button>
+    <button class="opt-out-btn">Opt Out This Round</button>
+  </div>
+</div>
+</x-dc>
+<script data-dc-script data-props='{}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
