@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useGameStore } from '../store/gameStore'
-import { createGame, getPlayers, startGame } from '../services/gameService'
+import { createGame, getPlayers, startGame, setGameHost } from '../services/gameService'
 import type { AssignmentMethod } from '../types/game'
 
 export function SetupHost() {
@@ -34,16 +34,17 @@ export function SetupHost() {
 
     try {
       const rounds = presetRounds ? parseInt(presetRounds) : null
-      const { game: newGame, hostId } = await createGame(rangeMin, rangeMax, rounds)
-      setGame(newGame)
-      setMyPlayerId(hostId)
+      const { game: newGame } = await createGame(rangeMin, rangeMax, rounds)
 
       // Add host as a player
       const { joinGame } = await import('../services/gameService')
       const { player } = await joinGame(newGame.code, hostName.trim())
       localStorage.setItem('playerId', player.id)
       setMyPlayerId(player.id)
-      localStorage.setItem('gameHostId', hostId)
+
+      // Point the game's host_id at the host's actual player row
+      const updatedGame = await setGameHost(newGame.id, player.id)
+      setGame(updatedGame)
 
       const allPlayers = await getPlayers(newGame.id)
       setPlayers(allPlayers)

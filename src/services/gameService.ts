@@ -46,6 +46,20 @@ export async function createGame(
   return { game: data as Game, hostId }
 }
 
+export async function setGameHost(gameId: string, hostPlayerId: string): Promise<Game> {
+  const { data, error } = await supabase
+    .from('games')
+    .update({ host_id: hostPlayerId })
+    .eq('id', gameId)
+    .select()
+    .single()
+
+  if (error) throw new Error(`Failed to set game host: ${error.message}`)
+
+  localStorage.setItem('gameHostId', hostPlayerId)
+  return data as Game
+}
+
 export async function getGameByCode(code: string): Promise<Game | null> {
   const { data, error } = await supabase
     .from('games')
