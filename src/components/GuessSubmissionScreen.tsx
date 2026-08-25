@@ -8,7 +8,6 @@ import {
   getPlayers,
   handleOptOut,
 } from '../services/gameService'
-import { useGameSync } from '../hooks/useGameSync'
 import { Slider } from './Slider'
 import { ScoreBoardWidget } from './ScoreBoardWidget'
 import { clampToRange } from '../utils/gameLogic'
@@ -35,8 +34,6 @@ export function GuessSubmissionScreen() {
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const [isOptingOut, setIsOptingOut] = useState(false)
   const [roundGuesses, setRoundGuesses] = useState<Guess[]>(currentRoundGuesses || [])
-
-  useGameSync(game?.id)
 
   const round = game?.current_round || 1
 

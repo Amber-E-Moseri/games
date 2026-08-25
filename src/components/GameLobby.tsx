@@ -1,13 +1,10 @@
 import { useGameStore, useIsHost } from '../store/gameStore'
 import { updateGameStatus, getPlayers } from '../services/gameService'
-import { useGameSync } from '../hooks/useGameSync'
 import { LoadingSpinner } from './LoadingSpinner'
 
 export function GameLobby() {
   const { game, players, setGame, setPlayers, setLoading, setError, isLoading, error } = useGameStore()
   const isHost = useIsHost()
-
-  useGameSync(game?.id)
 
   const refreshPlayers = async () => {
     if (!game) return

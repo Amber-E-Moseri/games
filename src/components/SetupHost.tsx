@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useGameStore } from '../store/gameStore'
 import { createGame, getPlayers, startGame } from '../services/gameService'
-import { useGameSync } from '../hooks/useGameSync'
 import type { AssignmentMethod } from '../types/game'
 
 export function SetupHost() {
@@ -13,8 +12,6 @@ export function SetupHost() {
   const [hostOverrides, setHostOverrides] = useState<Record<string, number>>({})
   const [hostName, setHostName] = useState('')
   const [step, setStep] = useState<'form' | 'waiting'>('form')
-
-  useGameSync(game?.id)
 
   // Keep players in sync
   const refreshPlayers = async () => {

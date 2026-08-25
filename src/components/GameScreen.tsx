@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useGameStore, useMyPlayer, useIsMyTurn, useCurrentPlayer, useActivePlayers } from '../store/gameStore'
 import { recordTurn, advanceTurn, getGuessesForRound, getPlayers, getGame } from '../services/gameService'
-import { useGameSync } from '../hooks/useGameSync'
 import { PlayerCard } from './PlayerCard'
 import { Slider } from './Slider'
 import { ScoreBoardWidget } from './ScoreBoardWidget'
@@ -22,8 +21,6 @@ export function GameScreen() {
 
   const [localTurns, setLocalTurns] = useState<Turn[]>([])
   const [showScores, setShowScores] = useState(false)
-
-  useGameSync(game?.id)
 
   if (!game || !myPlayer) return null
 
