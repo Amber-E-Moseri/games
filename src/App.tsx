@@ -19,7 +19,7 @@ function App() {
 
   useGameSync(game?.id)
 
-  // On mount: check localStorage for an active session
+  // On mount: check sessionStorage (tab-scoped) for an active session
   useEffect(() => {
     const init = async () => {
       const { gameId, playerId } = await loadSavedSession()

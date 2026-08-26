@@ -3,7 +3,7 @@ import { updateGameStatus, getPlayers } from '../services/gameService'
 import { LoadingSpinner } from './LoadingSpinner'
 
 export function GameLobby() {
-  const { game, players, setGame, setPlayers, setLoading, setError, isLoading, error } = useGameStore()
+  const { game, players, myPlayerId, setGame, setPlayers, setLoading, setError, isLoading, error } = useGameStore()
   const isHost = useIsHost()
 
   const refreshPlayers = async () => {
@@ -63,12 +63,12 @@ export function GameLobby() {
                   {p.name.slice(0, 2).toUpperCase()}
                 </div>
                 <span className="font-semibold text-neutral-dark">{p.name}</span>
-                {localStorage.getItem('playerId') === p.id && (
+                {myPlayerId === p.id && (
                   <span className="ml-auto text-xs text-primary font-medium bg-primary/10 px-2 py-0.5 rounded-full">
                     you
                   </span>
                 )}
-                {game.host_id === localStorage.getItem('gameHostId') && localStorage.getItem('playerId') === p.id && (
+                {game.host_id === p.id && (
                   <span className="text-xs text-amber-600 font-medium">👑 host</span>
                 )}
               </div>

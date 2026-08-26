@@ -5,22 +5,22 @@ import type { Game, Player } from '../types/game'
 import { getGuessesForRound } from '../services/gameService'
 
 export async function loadSavedSession(): Promise<{ gameId: string | null; playerId: string | null }> {
-  const gameId = localStorage.getItem('gameId')
-  const playerId = localStorage.getItem('playerId')
+  const gameId = sessionStorage.getItem('gameId')
+  const playerId = sessionStorage.getItem('playerId')
   return { gameId, playerId }
 }
 
 export function saveSession(gameId: string, playerId: string, gameCode: string): void {
-  localStorage.setItem('gameId', gameId)
-  localStorage.setItem('playerId', playerId)
-  localStorage.setItem('gameCode', gameCode)
+  sessionStorage.setItem('gameId', gameId)
+  sessionStorage.setItem('playerId', playerId)
+  sessionStorage.setItem('gameCode', gameCode)
 }
 
 export function clearSession(): void {
-  localStorage.removeItem('gameId')
-  localStorage.removeItem('playerId')
-  localStorage.removeItem('gameCode')
-  localStorage.removeItem('gameHostId')
+  sessionStorage.removeItem('gameId')
+  sessionStorage.removeItem('playerId')
+  sessionStorage.removeItem('gameCode')
+  sessionStorage.removeItem('gameHostId')
 }
 
 /**

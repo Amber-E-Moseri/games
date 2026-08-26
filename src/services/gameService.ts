@@ -39,9 +39,9 @@ export async function createGame(
 
   if (error) throw new Error(`Failed to create game: ${error.message}`)
 
-  localStorage.setItem('gameHostId', hostId)
-  localStorage.setItem('gameId', data.id)
-  localStorage.setItem('gameCode', code)
+  sessionStorage.setItem('gameHostId', hostId)
+  sessionStorage.setItem('gameId', data.id)
+  sessionStorage.setItem('gameCode', code)
 
   return { game: data as Game, hostId }
 }
@@ -56,7 +56,7 @@ export async function setGameHost(gameId: string, hostPlayerId: string): Promise
 
   if (error) throw new Error(`Failed to set game host: ${error.message}`)
 
-  localStorage.setItem('gameHostId', hostPlayerId)
+  sessionStorage.setItem('gameHostId', hostPlayerId)
   return data as Game
 }
 
@@ -127,9 +127,9 @@ export async function joinGame(
 
   if (error) throw new Error(`Failed to join game: ${error.message}`)
 
-  localStorage.setItem('gameId', game.id)
-  localStorage.setItem('playerId', data.id)
-  localStorage.setItem('gameCode', gameCode)
+  sessionStorage.setItem('gameId', game.id)
+  sessionStorage.setItem('playerId', data.id)
+  sessionStorage.setItem('gameCode', gameCode)
 
   return { game, player: data as Player }
 }

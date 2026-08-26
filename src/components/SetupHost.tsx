@@ -39,7 +39,7 @@ export function SetupHost() {
       // Add host as a player
       const { joinGame } = await import('../services/gameService')
       const { player } = await joinGame(newGame.code, hostName.trim())
-      localStorage.setItem('playerId', player.id)
+      sessionStorage.setItem('playerId', player.id)
       setMyPlayerId(player.id)
 
       // Point the game's host_id at the host's actual player row
@@ -235,7 +235,7 @@ export function SetupHost() {
                     {p.name.slice(0, 2).toUpperCase()}
                   </div>
                   <span className="font-medium text-neutral-dark">{p.name}</span>
-                  {localStorage.getItem('playerId') === p.id && (
+                  {sessionStorage.getItem('playerId') === p.id && (
                     <span className="ml-auto text-xs text-primary font-medium">you (host)</span>
                   )}
                 </div>

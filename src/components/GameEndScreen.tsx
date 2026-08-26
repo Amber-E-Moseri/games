@@ -8,7 +8,7 @@ export function GameEndScreen() {
 
   const sortedPlayers = [...players].sort((a, b) => b.total_points - a.total_points)
   const winner = getOverallWinner(players)
-  const myPlayerId = localStorage.getItem('playerId')
+  const myPlayerId = sessionStorage.getItem('playerId')
   const iWon = winner?.id === myPlayerId
 
   const handlePlayAgain = () => {
