@@ -95,7 +95,7 @@ export function SetupJoin() {
         <p className="text-center text-sm text-neutral-dark/40 mt-4">
           Want to host instead?{' '}
           <button
-            onClick={() => window.location.hash = ''}
+            onClick={() => { window.location.hash = '#host' }}
             className="text-primary font-semibold underline"
           >
             Create a game

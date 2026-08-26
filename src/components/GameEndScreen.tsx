@@ -1,17 +1,18 @@
 import { useGameStore } from '../store/gameStore'
 import { getOverallWinner } from '../utils/gameLogic'
+import { clearSession } from '../hooks/useGameSync'
 
 export function GameEndScreen() {
-  const { game, players, reset } = useGameStore()
+  const { game, players, reset, myPlayerId } = useGameStore()
 
   if (!game) return null
 
   const sortedPlayers = [...players].sort((a, b) => b.total_points - a.total_points)
   const winner = getOverallWinner(players)
-  const myPlayerId = sessionStorage.getItem('playerId')
   const iWon = winner?.id === myPlayerId
 
   const handlePlayAgain = () => {
+    clearSession()
     reset()
     window.location.reload()
   }
@@ -109,7 +110,7 @@ export function GameEndScreen() {
             🎯 Play Again
           </button>
           <button
-            onClick={reset}
+            onClick={() => { clearSession(); reset() }}
             className="px-5 py-4 bg-white border-2 border-neutral-light text-neutral-dark font-bold rounded-xl text-sm hover:bg-neutral-light active:scale-95 transition-all touch-target"
           >
             Exit

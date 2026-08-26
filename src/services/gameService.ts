@@ -353,8 +353,6 @@ export async function handleOptOut(
     actualNumbers[p.id] = p.assigned_number
   }
 
-  // Check if this guess is closest
-  calculateDistance(actualNumber, finalGuess) // Calculate but not used in this version
   const winners = getWinnersOfRound(roundGuesses, actualNumbers)
   const isClosest = winners.some(w => w.winnerId === playerId)
 
@@ -374,6 +372,17 @@ export async function handleOptOut(
       .update({ status: 'eliminated' })
       .eq('id', playerId)
   }
+}
+
+export async function getTurnsForRound(gameId: string, round: number): Promise<Turn[]> {
+  const { data, error } = await supabase
+    .from('turns')
+    .select('*')
+    .eq('game_id', gameId)
+    .eq('round', round)
+
+  if (error) throw new Error(`Failed to fetch turns: ${error.message}`)
+  return (data || []) as Turn[]
 }
 
 export async function endGame(gameId: string): Promise<void> {

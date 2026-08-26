@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useGameStore, useMyPlayer, useIsMyTurn, useCurrentPlayer, useActivePlayers } from '../store/gameStore'
-import { recordTurn, advanceTurn, getGuessesForRound, getPlayers, getGame } from '../services/gameService'
+import { recordTurn, advanceTurn, getGuessesForRound, getPlayers, getGame, handleOptOut, getTurnsForRound } from '../services/gameService'
 import { PlayerCard } from './PlayerCard'
 import { Slider } from './Slider'
 import { ScoreBoardWidget } from './ScoreBoardWidget'
-import { isRoundComplete } from '../utils/gameLogic'
+import { isRoundComplete, clampToRange } from '../utils/gameLogic'
 import type { Turn } from '../types/game'
 
 export function GameScreen() {
@@ -21,12 +21,22 @@ export function GameScreen() {
 
   const [localTurns, setLocalTurns] = useState<Turn[]>([])
   const [showScores, setShowScores] = useState(false)
+  const [isOptingOut, setIsOptingOut] = useState(false)
+  const [optOutGuess, setOptOutGuess] = useState<number>(() =>
+    myGuessRange?.currentGuess ?? Math.floor(((game?.number_range_min ?? 1) + (game?.number_range_max ?? 100)) / 2)
+  )
+
+  const round = game?.current_round ?? 1
+  const globalMin = game?.number_range_min ?? 1
+  const globalMax = game?.number_range_max ?? 100
+
+  // Sync turn progress from DB on mount and each new round
+  useEffect(() => {
+    if (!game) return
+    getTurnsForRound(game.id, game.current_round).then(setLocalTurns).catch(() => {})
+  }, [game?.id, game?.current_round]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!game || !myPlayer) return null
-
-  const round = game.current_round
-  const globalMin = game.number_range_min
-  const globalMax = game.number_range_max
 
   const guessRange = myGuessRange || {
     playerId: myPlayerId || '',
@@ -37,6 +47,27 @@ export function GameScreen() {
 
   // How many active players have taken turns this round
   const turnsTakenThisRound = localTurns.filter(t => t.round === round).length
+
+  const handleOptOutSubmit = async () => {
+    if (!game || !myPlayer) return
+    setLoading(true)
+    setError(null)
+    try {
+      await handleOptOut(
+        game.id,
+        myPlayer.id,
+        clampToRange(optOutGuess, globalMin, globalMax),
+        round,
+        myPlayer.assigned_number,
+        players
+      )
+      setIsOptingOut(false)
+    } catch (e: any) {
+      setError(e.message || 'Failed to opt out.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleReady = async () => {
     if (!isMyTurn || !game || !myPlayer) return
@@ -224,10 +255,7 @@ export function GameScreen() {
 
           {/* Opt-out button always visible */}
           <button
-            onClick={() => {
-              // Navigate to guess submission with opt-out flag
-              window.dispatchEvent(new CustomEvent('optout'))
-            }}
+            onClick={() => setIsOptingOut(true)}
             className="px-4 py-4 bg-white border-2 border-accent/30 text-accent font-bold rounded-xl text-sm hover:bg-accent/5 active:scale-95 transition-all touch-target"
           >
             Opt Out
@@ -266,6 +294,43 @@ export function GameScreen() {
           compact
         />
       </div>
+
+      {/* Opt-out confirmation modal */}
+      {isOptingOut && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
+            <h2 className="text-xl font-black text-neutral-dark mb-2">Opt Out?</h2>
+            <p className="text-neutral-dark/70 text-sm mb-4">
+              Submit your final guess and leave the game. If your guess is the closest, you still win this round!
+            </p>
+            <div className="mb-4">
+              <Slider
+                min={globalMin}
+                max={globalMax}
+                value={optOutGuess}
+                onChange={setOptOutGuess}
+                label="My final guess"
+                showRange={false}
+              />
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setIsOptingOut(false)}
+                className="flex-1 py-3 bg-neutral-light text-neutral-dark font-bold rounded-xl hover:bg-neutral-light/70 active:scale-95 transition-all"
+              >
+                Stay In
+              </button>
+              <button
+                onClick={handleOptOutSubmit}
+                disabled={isLoading}
+                className="flex-1 py-3 bg-accent text-white font-bold rounded-xl hover:bg-accent-dark active:scale-95 transition-all disabled:opacity-50"
+              >
+                {isLoading ? 'Opting out...' : 'Opt Out'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

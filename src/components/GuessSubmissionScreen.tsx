@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useGameStore, useMyPlayer, useActivePlayers } from '../store/gameStore'
+import { useGameStore, useMyPlayer, useActivePlayers, useIsHost } from '../store/gameStore'
 import {
   submitGuess,
   getGuessesForRound,
@@ -24,6 +24,7 @@ export function GuessSubmissionScreen() {
 
   const myPlayer = useMyPlayer()
   const activePlayers = useActivePlayers()
+  const isHost = useIsHost()
 
   const [phase, setPhase] = useState<Phase>('guess')
   const [myFinalGuess, setMyFinalGuess] = useState<number>(() => {
@@ -36,13 +37,6 @@ export function GuessSubmissionScreen() {
   const [roundGuesses, setRoundGuesses] = useState<Guess[]>(currentRoundGuesses || [])
 
   const round = game?.current_round || 1
-
-  // Listen for opt-out event from GameScreen
-  useEffect(() => {
-    const handle = () => setIsOptingOut(true)
-    window.addEventListener('optout', handle)
-    return () => window.removeEventListener('optout', handle)
-  }, [])
 
   // Poll for all guesses to be submitted
   useEffect(() => {
@@ -70,14 +64,21 @@ export function GuessSubmissionScreen() {
       const updatedPlayers = await getPlayers(game.id)
       setPlayers(updatedPlayers)
 
-      // Build actualNumbers map from assigned_number field
       const actualNumbers: Record<string, number> = {}
-      updatedPlayers.forEach(p => {
-        actualNumbers[p.id] = p.assigned_number
-      })
+      updatedPlayers.forEach(p => { actualNumbers[p.id] = p.assigned_number })
 
-      // Score the round
-      await scoreRound(game.id, round, updatedPlayers, guesses, actualNumbers)
+      if (isHost) {
+        // Only host writes scores to avoid duplicate DB writes
+        await scoreRound(game.id, round, updatedPlayers, guesses, actualNumbers)
+      } else {
+        // Wait for host to finish writing before reading scored results
+        await new Promise(r => setTimeout(r, 1500))
+      }
+
+      // Re-fetch so all clients see scored distances and points
+      const scoredGuesses = await getGuessesForRound(game.id, round)
+      setRoundGuesses(scoredGuesses)
+      setCurrentRoundGuesses(scoredGuesses)
 
       setPhase('results')
     } catch (e: any) {
@@ -227,13 +228,19 @@ export function GuessSubmissionScreen() {
 
           {/* Continue/opt-out */}
           <div className="flex gap-3">
-            <button
-              onClick={handleNextRound}
-              disabled={isLoading}
-              className="flex-1 py-4 bg-primary text-white font-bold rounded-xl text-base hover:bg-primary-dark active:scale-95 transition-all disabled:opacity-50 touch-target"
-            >
-              {isLoading ? 'Loading...' : 'Next Round →'}
-            </button>
+            {isHost ? (
+              <button
+                onClick={handleNextRound}
+                disabled={isLoading}
+                className="flex-1 py-4 bg-primary text-white font-bold rounded-xl text-base hover:bg-primary-dark active:scale-95 transition-all disabled:opacity-50 touch-target"
+              >
+                {isLoading ? 'Loading...' : 'Next Round →'}
+              </button>
+            ) : (
+              <div className="flex-1 py-4 bg-white border border-neutral-light rounded-xl text-center text-neutral-dark/50 text-sm font-medium">
+                Waiting for host to continue...
+              </div>
+            )}
             <button
               onClick={() => setIsOptingOut(true)}
               className="px-4 py-4 bg-white border-2 border-accent/30 text-accent font-bold rounded-xl text-sm hover:bg-accent/5 active:scale-95 transition-all touch-target"
