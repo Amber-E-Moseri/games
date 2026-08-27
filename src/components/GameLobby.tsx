@@ -1,10 +1,18 @@
+import { useState } from 'react'
 import { useGameStore, useIsHost } from '../store/gameStore'
-import { updateGameStatus, getPlayers } from '../services/gameService'
+import { startGame, getPlayers } from '../services/gameService'
 import { LoadingSpinner } from './LoadingSpinner'
+import type { AssignmentMethod } from '../types/game'
 
 export function GameLobby() {
   const { game, players, myPlayerId, setGame, setPlayers, setLoading, setError, isLoading, error } = useGameStore()
   const isHost = useIsHost()
+
+  // Restore assignment method the host chose in SetupHost
+  const [method] = useState<AssignmentMethod>(
+    () => (sessionStorage.getItem('assignmentMethod') as AssignmentMethod) || 'random'
+  )
+  const [hostOverrides, setHostOverrides] = useState<Record<string, number>>({})
 
   const refreshPlayers = async () => {
     if (!game) return
@@ -14,11 +22,15 @@ export function GameLobby() {
 
   const handleStartGame = async () => {
     if (!game) return
+    if (players.length < 2) {
+      setError('Need at least 2 players to start.')
+      return
+    }
     setError(null)
     setLoading(true)
 
     try {
-      await updateGameStatus(game.id, 'in_progress')
+      await startGame(game.id, players, method, hostOverrides)
       const updated = await import('../services/gameService').then(m => m.getGame(game.id))
       if (updated) setGame(updated)
     } catch (e: any) {
@@ -45,9 +57,7 @@ export function GameLobby() {
         {/* Player list */}
         <div className="bg-white rounded-2xl border border-neutral-light p-4 mb-4 shadow-sm">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-bold text-neutral-dark">
-              Players ({players.length})
-            </h2>
+            <h2 className="font-bold text-neutral-dark">Players ({players.length})</h2>
             <button
               onClick={refreshPlayers}
               className="text-xs text-primary font-medium px-2 py-1 rounded-lg hover:bg-primary/5"
@@ -82,7 +92,33 @@ export function GameLobby() {
           </div>
         </div>
 
-        {/* Game details */}
+        {/* Host-pick number assignment */}
+        {isHost && method === 'host_pick' && players.length > 0 && (
+          <div className="bg-white rounded-2xl border border-neutral-light p-4 mb-4 shadow-sm">
+            <h2 className="font-bold text-neutral-dark mb-3">Assign numbers</h2>
+            <div className="space-y-3">
+              {players.map(p => (
+                <div key={p.id} className="flex items-center gap-3">
+                  <span className="flex-1 text-sm font-medium text-neutral-dark">{p.name}</span>
+                  <input
+                    type="number"
+                    min={game.number_range_min}
+                    max={game.number_range_max}
+                    placeholder="?"
+                    value={hostOverrides[p.id] ?? ''}
+                    onChange={e => setHostOverrides(prev => ({
+                      ...prev,
+                      [p.id]: Number(e.target.value),
+                    }))}
+                    className="w-20 px-2 py-1.5 border-2 border-neutral-light rounded-lg text-center text-sm font-bold focus:outline-none focus:border-primary"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Game settings */}
         <div className="bg-white rounded-2xl border border-neutral-light p-4 mb-4 shadow-sm">
           <h2 className="font-bold text-neutral-dark mb-3">Game settings</h2>
           <div className="space-y-2 text-sm">
@@ -91,6 +127,10 @@ export function GameLobby() {
               <span className="font-semibold text-neutral-dark">
                 {game.number_range_min} – {game.number_range_max}
               </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-neutral-dark/60">Assignment</span>
+              <span className="font-semibold text-neutral-dark capitalize">{method.replace('_', ' ')}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-neutral-dark/60">Rounds</span>

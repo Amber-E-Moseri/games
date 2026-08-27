@@ -363,15 +363,23 @@ export function GuessSubmissionScreen() {
           </div>
         )}
 
-        {/* Submit button */}
+        {/* Submit + opt-out */}
         {!hasSubmitted && (
-          <button
-            onClick={handleSubmitGuess}
-            disabled={isLoading}
-            className="w-full py-4 bg-primary text-white font-bold rounded-xl text-lg hover:bg-primary-dark active:scale-95 transition-all disabled:opacity-50 touch-target"
-          >
-            {isLoading ? 'Submitting...' : `Submit Guess: ${myFinalGuess} →`}
-          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={handleSubmitGuess}
+              disabled={isLoading}
+              className="flex-1 py-4 bg-primary text-white font-bold rounded-xl text-lg hover:bg-primary-dark active:scale-95 transition-all disabled:opacity-50 touch-target"
+            >
+              {isLoading ? 'Submitting...' : `Submit: ${myFinalGuess} →`}
+            </button>
+            <button
+              onClick={() => setIsOptingOut(true)}
+              className="px-4 py-4 bg-white border-2 border-accent/30 text-accent font-bold rounded-xl text-sm hover:bg-accent/5 active:scale-95 transition-all touch-target"
+            >
+              Opt Out
+            </button>
+          </div>
         )}
       </div>
     </div>

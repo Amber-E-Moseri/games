@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useGameStore, useMyPlayer, useIsMyTurn, useCurrentPlayer, useActivePlayers } from '../store/gameStore'
 import { recordTurn, advanceTurn, getGuessesForRound, getPlayers, getGame, handleOptOut, getTurnsForRound } from '../services/gameService'
 import { PlayerCard } from './PlayerCard'
-import { Slider } from './Slider'
+import { RangeNarrower, Slider } from './Slider'
 import { ScoreBoardWidget } from './ScoreBoardWidget'
 import { isRoundComplete, clampToRange } from '../utils/gameLogic'
 import type { Turn } from '../types/game'
@@ -188,7 +188,7 @@ export function GameScreen() {
           </div>
         </div>
 
-        {/* My guess range (slider) */}
+        {/* My guess range (narrower) */}
         <div className={`bg-white rounded-2xl border-2 p-4 shadow-sm ${
           isMyTurn ? 'border-primary' : 'border-neutral-light'
         }`}>
@@ -196,43 +196,22 @@ export function GameScreen() {
             <div>
               <h2 className="font-bold text-neutral-dark">Your guess</h2>
               <p className="text-xs text-neutral-dark/50">
-                {isMyTurn ? 'Drag to narrow your range' : 'Locked — not your turn'}
+                {isMyTurn ? 'Narrow bounds, then set your guess' : 'Locked — not your turn'}
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-xs text-neutral-dark/50">Your number is hidden 🔒</p>
-            </div>
+            <p className="text-xs text-neutral-dark/50">Your number is hidden 🔒</p>
           </div>
 
-          <Slider
-            min={guessRange.min}
-            max={guessRange.max}
-            value={guessRange.currentGuess ?? Math.floor((guessRange.min + guessRange.max) / 2)}
-            onChange={(guess: number) => updateMyGuessRange({ currentGuess: guess })}
+          <RangeNarrower
+            globalMin={globalMin}
+            globalMax={globalMax}
+            rangeMin={guessRange.min}
+            rangeMax={guessRange.max}
+            currentGuess={guessRange.currentGuess ?? Math.floor((guessRange.min + guessRange.max) / 2)}
+            onRangeChange={(min, max) => updateMyGuessRange({ min, max })}
+            onGuessChange={(guess) => updateMyGuessRange({ currentGuess: guess })}
             disabled={!isMyTurn}
-            label="Your guess"
-            showRange
-            rangeMin={globalMin}
-            rangeMax={globalMax}
           />
-
-          {/* Manual input */}
-          {isMyTurn && (
-            <div className="mt-4 flex items-center gap-3">
-              <span className="text-sm text-neutral-dark/60">Or type exact:</span>
-              <input
-                type="number"
-                min={guessRange.min}
-                max={guessRange.max}
-                value={guessRange.currentGuess ?? ''}
-                onChange={e => {
-                  const v = Number(e.target.value)
-                  if (!isNaN(v)) updateMyGuessRange({ currentGuess: v })
-                }}
-                className="w-24 px-3 py-2 border-2 border-primary/30 rounded-xl text-center font-bold text-primary focus:outline-none focus:border-primary"
-              />
-            </div>
-          )}
         </div>
 
         {error && (

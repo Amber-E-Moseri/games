@@ -42,6 +42,9 @@ export function SetupHost() {
       sessionStorage.setItem('playerId', player.id)
       setMyPlayerId(player.id)
 
+      // Persist assignment method so GameLobby can use it when starting
+      sessionStorage.setItem('assignmentMethod', method)
+
       // Point the game's host_id at the host's actual player row
       const updatedGame = await setGameHost(newGame.id, player.id)
       setGame(updatedGame)
