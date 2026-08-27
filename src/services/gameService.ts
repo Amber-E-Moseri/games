@@ -338,7 +338,7 @@ export async function handleOptOut(
   playerId: string,
   finalGuess: number,
   round: number,
-  actualNumber: number,
+  _actualNumber: number,
   allPlayers: Player[]
 ): Promise<void> {
   // Submit guess for opted-out player

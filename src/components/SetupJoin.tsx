@@ -37,7 +37,7 @@ export function SetupJoin() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-light flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)' }}>
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-black text-primary mb-2">🎯 Number Game</h1>

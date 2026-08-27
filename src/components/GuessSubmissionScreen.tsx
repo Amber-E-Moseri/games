@@ -8,7 +8,6 @@ import {
   getPlayers,
   handleOptOut,
 } from '../services/gameService'
-import { Slider } from './Slider'
 import { ScoreBoardWidget } from './ScoreBoardWidget'
 import { clampToRange } from '../utils/gameLogic'
 import type { Guess } from '../types/game'
@@ -167,18 +166,22 @@ export function GuessSubmissionScreen() {
     const isWinner = winner?.player_id === myPlayerId
 
     return (
-      <div className="min-h-screen bg-neutral-light">
-        <div className="bg-primary text-white px-4 py-4 text-center">
-          <p className="text-white/70 text-sm">Round {round} Results</p>
-          <h1 className="text-2xl font-black">
-            {isWinner ? '🎉 You won this round!' : `${players.find(p => p.id === winner?.player_id)?.name} wins!`}
+      <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)' }}>
+        <style>{`
+          @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+          @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 50% { transform: scale(1.05); } 100% { transform: scale(1); opacity: 1; } }
+        `}</style>
+        <div style={{ background: 'linear-gradient(135deg, #059669 0%, #047857 100%)', color: 'white', padding: '24px 16px', textAlign: 'center', boxShadow: '0 10px 30px rgba(5,150,105,0.3)', animation: 'slideUp 0.6s ease-out' }}>
+          <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: '600' }}>Round {round} Complete</p>
+          <h1 style={{ fontSize: '32px', fontWeight: '900', marginTop: '8px', animation: 'popIn 0.8s cubic-bezier(0.68,-0.55,0.265,1.55)' }}>
+            {isWinner ? '🎉 You Won!' : `🏆 ${players.find(p => p.id === winner?.player_id)?.name} Wins!`}
           </h1>
         </div>
 
         <div className="max-w-md mx-auto p-4 space-y-4">
           {/* Round results */}
-          <div className="bg-white rounded-2xl border border-neutral-light p-4 shadow-sm">
-            <h2 className="font-bold text-neutral-dark mb-3">Guesses this round</h2>
+          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #e8eef1', padding: '16px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
+            <h2 style={{ fontWeight: '700', color: '#1b4332', marginBottom: '12px' }}>Guesses this round</h2>
             <div className="space-y-3">
               {sortedGuesses.map((g, i) => {
                 const p = players.find(pl => pl.id === g.player_id)
@@ -187,22 +190,25 @@ export function GuessSubmissionScreen() {
                 return (
                   <div
                     key={g.id}
-                    className={`flex items-center gap-3 px-3 py-3 rounded-xl ${
-                      i === 0 ? 'bg-primary/10 border border-primary/30' : 'bg-neutral-light/50'
-                    } ${isMe ? 'ring-2 ring-secondary' : ''}`}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', borderRadius: '12px',
+                      background: i === 0 ? 'rgba(5,150,105,0.1)' : '#f0fdf4',
+                      border: i === 0 ? '1px solid rgba(5,150,105,0.3)' : '1px solid transparent',
+                      outline: isMe ? '2px solid #84cc16' : 'none',
+                    }}
                   >
-                    <span className="text-lg">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`}</span>
-                    <div className="flex-1">
-                      <p className="font-semibold text-neutral-dark">
-                        {p.name} {isMe && <span className="text-xs text-primary">(you)</span>}
+                    <span style={{ fontSize: '20px' }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`}</span>
+                    <div style={{ flex: 1 }}>
+                      <p style={{ fontWeight: '600', color: '#1b4332' }}>
+                        {p.name} {isMe && <span style={{ fontSize: '12px', color: '#059669' }}>(you)</span>}
                       </p>
-                      <p className="text-xs text-neutral-dark/60">
+                      <p style={{ fontSize: '12px', color: 'rgba(27,67,50,0.6)' }}>
                         Guessed <strong>{g.final_guess}</strong> — actual was <strong>{p.assigned_number}</strong>
                       </p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xs text-neutral-dark/50">Off by</p>
-                      <p className={`font-black text-lg ${g.distance_from_actual === 0 ? 'text-green-600' : i === 0 ? 'text-primary' : 'text-neutral-dark/60'}`}>
+                    <div style={{ textAlign: 'right' }}>
+                      <p style={{ fontSize: '11px', color: 'rgba(27,67,50,0.5)' }}>Off by</p>
+                      <p style={{ fontWeight: '900', fontSize: '18px', color: g.distance_from_actual === 0 ? '#22c55e' : i === 0 ? '#059669' : 'rgba(27,67,50,0.6)' }}>
                         {g.distance_from_actual}
                       </p>
                     </div>
@@ -221,7 +227,7 @@ export function GuessSubmissionScreen() {
           />
 
           {error && (
-            <div className="bg-accent/10 text-accent rounded-xl px-4 py-3 text-sm font-medium">
+            <div style={{ background: 'rgba(255,224,130,0.15)', color: '#b45309', borderRadius: '12px', padding: '12px 16px', fontSize: '14px', fontWeight: '500' }}>
               ⚠️ {error}
             </div>
           )}
@@ -232,20 +238,20 @@ export function GuessSubmissionScreen() {
               <button
                 onClick={handleNextRound}
                 disabled={isLoading}
-                className="flex-1 py-4 bg-primary text-white font-bold rounded-xl text-base hover:bg-primary-dark active:scale-95 transition-all disabled:opacity-50 touch-target"
+                style={{ flex: 1, padding: '16px', background: isLoading ? 'rgba(5,150,105,0.5)' : 'linear-gradient(135deg, #059669 0%, #047857 100%)', color: 'white', fontWeight: '900', borderRadius: '14px', border: 'none', fontSize: '16px', cursor: isLoading ? 'not-allowed' : 'pointer', minHeight: '48px', boxShadow: '0 6px 16px rgba(5,150,105,0.25)', opacity: isLoading ? 0.6 : 1 }}
               >
-                {isLoading ? 'Loading...' : 'Next Round →'}
+                {isLoading ? '⏳ Loading...' : 'Next Round →'}
               </button>
             ) : (
-              <div className="flex-1 py-4 bg-white border border-neutral-light rounded-xl text-center text-neutral-dark/50 text-sm font-medium">
+              <div style={{ flex: 1, padding: '16px', background: 'white', border: '1px solid #e8eef1', borderRadius: '14px', textAlign: 'center', color: 'rgba(27,67,50,0.5)', fontSize: '14px', fontWeight: '500' }}>
                 Waiting for host to continue...
               </div>
             )}
             <button
               onClick={() => setIsOptingOut(true)}
-              className="px-4 py-4 bg-white border-2 border-accent/30 text-accent font-bold rounded-xl text-sm hover:bg-accent/5 active:scale-95 transition-all touch-target"
+              style={{ padding: '16px', background: 'white', color: '#d97706', fontWeight: '700', borderRadius: '14px', border: '2px solid #fde68a', fontSize: '14px', cursor: 'pointer', minHeight: '48px' }}
             >
-              Opt Out
+              🚪 Opt Out
             </button>
           </div>
         </div>
@@ -255,49 +261,61 @@ export function GuessSubmissionScreen() {
 
   // ─── GUESS PHASE ───
   return (
-    <div className="min-h-screen bg-neutral-light">
-      <div className="bg-primary text-white px-4 py-4 text-center">
-        <p className="text-white/70 text-sm">Round {round}</p>
-        <h1 className="text-2xl font-black">Submit Your Final Guess!</h1>
-        <p className="text-white/70 text-sm mt-1">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)' }}>
+      <style>{`
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes popIn { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+      `}</style>
+      <div style={{ background: 'linear-gradient(135deg, #059669 0%, #047857 100%)', color: 'white', padding: '24px 16px', textAlign: 'center', boxShadow: '0 10px 30px rgba(5,150,105,0.3)', animation: 'slideUp 0.6s ease-out' }}>
+        <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: '600' }}>Round {round}</p>
+        <h1 style={{ fontSize: '28px', fontWeight: '900', marginTop: '8px', animation: 'popIn 0.8s cubic-bezier(0.68,-0.55,0.265,1.55)' }}>🎯 Lock In Your Guess!</h1>
+        <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '14px', marginTop: '8px', fontWeight: '500' }}>
           {hasSubmitted
-            ? `Waiting for others (${roundGuesses.length}/${activePlayers.length} submitted)`
-            : 'All players have asked — lock in your guess'
+            ? `⏳ Waiting (${roundGuesses.length}/${activePlayers.length} submitted)`
+            : '⚡ All questions asked'
           }
         </p>
       </div>
 
       <div className="max-w-md mx-auto p-4 space-y-4">
         {/* Reveal: my actual number */}
-        <div className="bg-white rounded-2xl border-2 border-primary/30 p-5 text-center shadow-sm">
-          <p className="text-sm text-neutral-dark/60 mb-1">Your secret number is</p>
-          <p className="text-7xl font-black text-primary">{myPlayer.assigned_number}</p>
-          <p className="text-sm text-neutral-dark/60 mt-2">
-            Range: {game.number_range_min} – {game.number_range_max}
-          </p>
+        <div style={{ background: 'linear-gradient(135deg, rgba(5,150,105,0.15) 0%, rgba(132,204,22,0.1) 100%)', borderRadius: '16px', border: '2px solid #059669', padding: '24px', textAlign: 'center', boxShadow: '0 8px 20px rgba(5,150,105,0.15)', animation: 'slideUp 0.6s ease-out' }}>
+          <p style={{ fontSize: '13px', color: 'rgba(27,67,50,0.6)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '600', marginBottom: '8px' }}>🔐 Your Secret Number</p>
+          <p style={{ fontSize: '72px', fontWeight: '900', color: '#059669', margin: '8px 0', animation: 'popIn 0.8s cubic-bezier(0.68,-0.55,0.265,1.55)' }}>{myPlayer.assigned_number}</p>
+          <p style={{ fontSize: '13px', color: 'rgba(27,67,50,0.6)', marginTop: '12px', fontWeight: '500' }}>Range: {game.number_range_min} – {game.number_range_max}</p>
         </div>
 
         {/* Guess input */}
         {!hasSubmitted && (
-          <div className="bg-white rounded-2xl border border-neutral-light p-4 shadow-sm">
-            <h2 className="font-bold text-neutral-dark mb-4">What's your final guess?</h2>
-            <Slider
-              min={game.number_range_min}
-              max={game.number_range_max}
-              value={myFinalGuess}
-              onChange={setMyFinalGuess}
-              label="My guess"
-              showRange={false}
-            />
-            <div className="mt-4 flex items-center gap-3">
-              <span className="text-sm text-neutral-dark/60">Or type exact:</span>
+          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #e8eef1', padding: '16px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
+            <h2 style={{ fontWeight: '700', color: '#1b4332', marginBottom: '16px' }}>What's your final guess?</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: '13px', fontWeight: '500', color: 'rgba(27,67,50,0.7)' }}>My guess</span>
+                <span style={{ fontSize: '28px', fontWeight: '900', color: '#059669' }}>{myFinalGuess}</span>
+              </div>
+              <input
+                type="range"
+                min={game.number_range_min}
+                max={game.number_range_max}
+                value={myFinalGuess}
+                onChange={e => setMyFinalGuess(Number(e.target.value))}
+                style={{ width: '100%', height: '8px', borderRadius: '4px', background: '#e8eef1', outline: 'none', cursor: 'pointer' }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'rgba(27,67,50,0.5)' }}>
+                <span>{game.number_range_min}</span>
+                <span>{game.number_range_max}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span style={{ fontSize: '13px', color: 'rgba(27,67,50,0.6)' }}>Or type exact:</span>
               <input
                 type="number"
                 min={game.number_range_min}
                 max={game.number_range_max}
                 value={myFinalGuess}
                 onChange={e => setMyFinalGuess(clampToRange(Number(e.target.value), game.number_range_min, game.number_range_max))}
-                className="w-24 px-3 py-2 border-2 border-primary/30 rounded-xl text-center font-bold text-primary focus:outline-none focus:border-primary"
+                style={{ width: '96px', padding: '8px 12px', border: '2px solid rgba(5,150,105,0.3)', borderRadius: '12px', textAlign: 'center', fontWeight: '700', color: '#059669', outline: 'none' }}
               />
             </div>
           </div>
@@ -305,14 +323,14 @@ export function GuessSubmissionScreen() {
 
         {/* Submitted state */}
         {hasSubmitted && myGuess && (
-          <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-4 text-center">
-            <p className="text-green-700 font-bold text-lg">✅ Guess submitted: {myGuess.final_guess}</p>
-            <p className="text-green-600 text-sm mt-1">Waiting for others to submit...</p>
-            <div className="mt-3 flex justify-center gap-1">
+          <div style={{ background: 'rgba(34,197,94,0.05)', border: '2px solid rgba(34,197,94,0.2)', borderRadius: '16px', padding: '16px', textAlign: 'center' }}>
+            <p style={{ color: '#16a34a', fontWeight: '700', fontSize: '18px' }}>✅ Guess submitted: {myGuess.final_guess}</p>
+            <p style={{ color: '#22c55e', fontSize: '13px', marginTop: '8px' }}>Waiting for others to submit...</p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginTop: '12px' }}>
               {activePlayers.map(p => (
                 <div
                   key={p.id}
-                  className={`w-2 h-2 rounded-full ${roundGuesses.some(g => g.player_id === p.id) ? 'bg-green-500' : 'bg-green-200'}`}
+                  style={{ width: '8px', height: '8px', borderRadius: '50%', background: roundGuesses.some(g => g.player_id === p.id) ? '#22c55e' : 'rgba(34,197,94,0.3)' }}
                   title={p.name}
                 />
               ))}
@@ -322,33 +340,37 @@ export function GuessSubmissionScreen() {
 
         {/* Opt-out modal */}
         {isOptingOut && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
-              <h2 className="text-xl font-black text-neutral-dark mb-2">Opt Out?</h2>
-              <p className="text-neutral-dark/70 text-sm mb-4">
-                Submit your final guess and leave the game. If your guess is the closest, you still win this round! Otherwise you'll be eliminated.
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+            <div style={{ background: 'white', borderRadius: '16px', padding: '24px', maxWidth: '448px', width: '100%', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: '900', color: '#1b4332', marginBottom: '8px' }}>Opt Out?</h2>
+              <p style={{ color: 'rgba(27,67,50,0.7)', fontSize: '14px', marginBottom: '16px' }}>
+                Submit your final guess and leave the game. If your guess is the closest, you still win this round!
               </p>
-              <div className="mb-4">
-                <Slider
+              <div style={{ marginBottom: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '13px', fontWeight: '500', color: 'rgba(27,67,50,0.7)' }}>My final guess</span>
+                  <span style={{ fontSize: '24px', fontWeight: '900', color: '#059669' }}>{myFinalGuess}</span>
+                </div>
+                <input
+                  type="range"
                   min={game.number_range_min}
                   max={game.number_range_max}
                   value={myFinalGuess}
-                  onChange={setMyFinalGuess}
-                  label="My final guess"
-                  showRange={false}
+                  onChange={e => setMyFinalGuess(Number(e.target.value))}
+                  style={{ width: '100%', height: '8px', borderRadius: '4px', background: '#e8eef1', outline: 'none', cursor: 'pointer' }}
                 />
               </div>
-              <div className="flex gap-3">
+              <div style={{ display: 'flex', gap: '12px' }}>
                 <button
                   onClick={() => setIsOptingOut(false)}
-                  className="flex-1 py-3 bg-neutral-light text-neutral-dark font-bold rounded-xl hover:bg-neutral-light/70 active:scale-95 transition-all"
+                  style={{ flex: 1, padding: '12px', background: '#f0fdf4', color: '#1b4332', fontWeight: '700', borderRadius: '12px', border: 'none', cursor: 'pointer' }}
                 >
                   Stay In
                 </button>
                 <button
                   onClick={handleOptOutSubmit}
                   disabled={isLoading}
-                  className="flex-1 py-3 bg-accent text-white font-bold rounded-xl hover:bg-accent-dark active:scale-95 transition-all disabled:opacity-50"
+                  style={{ flex: 1, padding: '12px', background: '#d97706', color: 'white', fontWeight: '700', borderRadius: '12px', border: 'none', cursor: 'pointer', opacity: isLoading ? 0.6 : 1 }}
                 >
                   {isLoading ? 'Opting out...' : 'Opt Out'}
                 </button>
@@ -358,28 +380,28 @@ export function GuessSubmissionScreen() {
         )}
 
         {error && (
-          <div className="bg-accent/10 text-accent rounded-xl px-4 py-3 text-sm font-medium">
+          <div style={{ background: 'rgba(255,224,130,0.15)', color: '#b45309', borderRadius: '12px', padding: '12px 16px', fontSize: '14px', fontWeight: '500' }}>
             ⚠️ {error}
           </div>
         )}
 
-        {/* Submit + opt-out */}
+        {/* Opt Out always visible */}
+        <button
+          onClick={() => setIsOptingOut(true)}
+          style={{ width: '100%', padding: '16px', background: 'white', color: '#d97706', fontWeight: '700', borderRadius: '12px', border: '2px solid #fde68a', fontSize: '16px', cursor: 'pointer', minHeight: '44px' }}
+        >
+          🚪 Opt Out
+        </button>
+
+        {/* Submit */}
         {!hasSubmitted && (
-          <div className="flex gap-3">
-            <button
-              onClick={handleSubmitGuess}
-              disabled={isLoading}
-              className="flex-1 py-4 bg-primary text-white font-bold rounded-xl text-lg hover:bg-primary-dark active:scale-95 transition-all disabled:opacity-50 touch-target"
-            >
-              {isLoading ? 'Submitting...' : `Submit: ${myFinalGuess} →`}
-            </button>
-            <button
-              onClick={() => setIsOptingOut(true)}
-              className="px-4 py-4 bg-white border-2 border-accent/30 text-accent font-bold rounded-xl text-sm hover:bg-accent/5 active:scale-95 transition-all touch-target"
-            >
-              Opt Out
-            </button>
-          </div>
+          <button
+            onClick={handleSubmitGuess}
+            disabled={isLoading}
+            style={{ width: '100%', padding: '16px', background: isLoading ? 'rgba(5,150,105,0.5)' : 'linear-gradient(135deg, #059669 0%, #047857 100%)', color: 'white', fontWeight: '900', borderRadius: '14px', border: 'none', fontSize: '18px', cursor: isLoading ? 'not-allowed' : 'pointer', minHeight: '48px', boxShadow: '0 8px 20px rgba(5,150,105,0.3)', opacity: isLoading ? 0.6 : 1 }}
+          >
+            {isLoading ? '⏳ Submitting...' : `🎯 Submit Guess: ${myFinalGuess} →`}
+          </button>
         )}
       </div>
     </div>

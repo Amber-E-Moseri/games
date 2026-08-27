@@ -43,24 +43,39 @@ export function GameLobby() {
   if (!game) return null
 
   return (
-    <div className="min-h-screen bg-neutral-light p-4">
+    <div className="min-h-screen p-4" style={{ background: 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)' }}>
+      <style>{`@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }`}</style>
       <div className="max-w-md mx-auto">
         {/* Header */}
-        <div className="text-center mb-6">
-          <p className="text-neutral-dark/50 text-sm font-medium">Game Code</p>
-          <h1 className="text-5xl font-black text-primary tracking-widest">{game.code}</h1>
-          <p className="text-neutral-dark/60 mt-1">
+        <div className="text-center mb-6" style={{ animation: 'slideUp 0.6s ease-out' }}>
+          <p style={{ color: 'rgba(27,67,50,0.5)', fontSize: '14px', fontWeight: '500' }}>Game Code</p>
+          <h1 style={{ fontSize: '48px', fontWeight: '900', color: '#059669', letterSpacing: '8px' }}>{game.code}</h1>
+          <p style={{ color: 'rgba(27,67,50,0.6)', marginTop: '8px' }}>
             {isHost ? 'Waiting for everyone to join' : 'Waiting for host to start'}
           </p>
         </div>
 
+        {/* Code share card (host only) */}
+        {isHost && (
+          <div style={{ background: 'linear-gradient(135deg, #059669 0%, #047857 100%)', borderRadius: '16px', padding: '20px', textAlign: 'center', marginBottom: '16px', boxShadow: '0 8px 20px rgba(5,150,105,0.25)' }}>
+            <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: '600', marginBottom: '8px' }}>Ready to share</p>
+            <p style={{ fontSize: '36px', fontWeight: '900', color: 'white', letterSpacing: '6px' }}>{game.code}</p>
+            <button
+              onClick={() => navigator.clipboard.writeText(game.code)}
+              style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', fontSize: '12px', cursor: 'pointer', marginTop: '8px', padding: '6px 14px', borderRadius: '8px', fontWeight: '600' }}
+            >
+              📋 Tap to copy
+            </button>
+          </div>
+        )}
+
         {/* Player list */}
-        <div className="bg-white rounded-2xl border border-neutral-light p-4 mb-4 shadow-sm">
+        <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #e8eef1', padding: '16px', marginBottom: '16px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-bold text-neutral-dark">Players ({players.length})</h2>
+            <h2 style={{ fontWeight: '700', color: '#1b4332' }}>Players ({players.length})</h2>
             <button
               onClick={refreshPlayers}
-              className="text-xs text-primary font-medium px-2 py-1 rounded-lg hover:bg-primary/5"
+              style={{ fontSize: '12px', color: '#059669', fontWeight: '600', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px', borderRadius: '8px' }}
             >
               ↻ Refresh
             </button>
@@ -68,24 +83,24 @@ export function GameLobby() {
 
           <div className="space-y-2">
             {players.map(p => (
-              <div key={p.id} className="flex items-center gap-3 px-3 py-2.5 bg-neutral-light/50 rounded-xl">
-                <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-sm font-bold text-primary flex-shrink-0">
+              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', background: 'rgba(240,253,244,0.6)', borderRadius: '12px' }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: '700', color: 'white', flexShrink: 0 }}>
                   {p.name.slice(0, 2).toUpperCase()}
                 </div>
-                <span className="font-semibold text-neutral-dark">{p.name}</span>
+                <span style={{ fontWeight: '600', color: '#1b4332', flex: 1 }}>{p.name}</span>
                 {myPlayerId === p.id && (
-                  <span className="ml-auto text-xs text-primary font-medium bg-primary/10 px-2 py-0.5 rounded-full">
+                  <span style={{ fontSize: '11px', color: '#059669', fontWeight: '600', background: 'rgba(5,150,105,0.1)', padding: '2px 8px', borderRadius: '6px' }}>
                     you
                   </span>
                 )}
                 {game.host_id === p.id && (
-                  <span className="text-xs text-amber-600 font-medium">👑 host</span>
+                  <span style={{ fontSize: '11px', color: '#92400e' }}>👑 host</span>
                 )}
               </div>
             ))}
 
             {players.length === 0 && (
-              <div className="text-center py-6 text-neutral-dark/40 text-sm">
+              <div className="text-center py-6" style={{ color: 'rgba(27,67,50,0.4)', fontSize: '14px' }}>
                 <LoadingSpinner size="sm" message="Waiting for players..." />
               </div>
             )}
@@ -94,12 +109,12 @@ export function GameLobby() {
 
         {/* Host-pick number assignment */}
         {isHost && method === 'host_pick' && players.length > 0 && (
-          <div className="bg-white rounded-2xl border border-neutral-light p-4 mb-4 shadow-sm">
-            <h2 className="font-bold text-neutral-dark mb-3">Assign numbers</h2>
+          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #e8eef1', padding: '16px', marginBottom: '16px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
+            <h2 style={{ fontWeight: '700', color: '#1b4332', marginBottom: '12px' }}>Assign Numbers</h2>
             <div className="space-y-3">
               {players.map(p => (
                 <div key={p.id} className="flex items-center gap-3">
-                  <span className="flex-1 text-sm font-medium text-neutral-dark">{p.name}</span>
+                  <span style={{ flex: 1, fontSize: '14px', fontWeight: '500', color: '#1b4332' }}>{p.name}</span>
                   <input
                     type="number"
                     min={game.number_range_min}
@@ -110,7 +125,7 @@ export function GameLobby() {
                       ...prev,
                       [p.id]: Number(e.target.value),
                     }))}
-                    className="w-20 px-2 py-1.5 border-2 border-neutral-light rounded-lg text-center text-sm font-bold focus:outline-none focus:border-primary"
+                    style={{ width: '64px', padding: '8px 12px', border: '2px solid rgba(5,150,105,0.2)', borderRadius: '10px', textAlign: 'center', fontWeight: '700', color: '#059669', outline: 'none' }}
                   />
                 </div>
               ))}
@@ -119,30 +134,26 @@ export function GameLobby() {
         )}
 
         {/* Game settings */}
-        <div className="bg-white rounded-2xl border border-neutral-light p-4 mb-4 shadow-sm">
-          <h2 className="font-bold text-neutral-dark mb-3">Game settings</h2>
-          <div className="space-y-2 text-sm">
+        <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #e8eef1', padding: '16px', marginBottom: '16px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
+          <h2 style={{ fontWeight: '700', color: '#1b4332', marginBottom: '12px' }}>Game settings</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '14px' }}>
             <div className="flex justify-between">
-              <span className="text-neutral-dark/60">Number range</span>
-              <span className="font-semibold text-neutral-dark">
-                {game.number_range_min} – {game.number_range_max}
-              </span>
+              <span style={{ color: 'rgba(27,67,50,0.6)' }}>Number range</span>
+              <span style={{ fontWeight: '600', color: '#1b4332' }}>{game.number_range_min} – {game.number_range_max}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-neutral-dark/60">Assignment</span>
-              <span className="font-semibold text-neutral-dark capitalize">{method.replace('_', ' ')}</span>
+              <span style={{ color: 'rgba(27,67,50,0.6)' }}>Rounds</span>
+              <span style={{ fontWeight: '600', color: '#1b4332' }}>{game.preset_rounds ? `${game.preset_rounds} rounds` : 'Play until opt-out'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-neutral-dark/60">Rounds</span>
-              <span className="font-semibold text-neutral-dark">
-                {game.preset_rounds ? `${game.preset_rounds} rounds` : 'Play until opt-out'}
-              </span>
+              <span style={{ color: 'rgba(27,67,50,0.6)' }}>Assignment</span>
+              <span style={{ fontWeight: '600', color: '#1b4332' }} className="capitalize">{method.replace('_', ' ')}</span>
             </div>
           </div>
         </div>
 
         {error && (
-          <div className="bg-accent/10 text-accent rounded-xl px-4 py-3 text-sm font-medium mb-4">
+          <div style={{ background: 'rgba(255,224,130,0.15)', color: '#b45309', borderRadius: '12px', padding: '12px 16px', fontSize: '14px', fontWeight: '500', marginBottom: '16px' }}>
             ⚠️ {error}
           </div>
         )}
@@ -152,18 +163,18 @@ export function GameLobby() {
           <button
             onClick={handleStartGame}
             disabled={isLoading || players.length < 2}
-            className="w-full py-4 bg-primary text-white font-bold rounded-xl text-lg hover:bg-primary-dark active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed touch-target"
+            style={{ width: '100%', padding: '16px', background: isLoading || players.length < 2 ? 'rgba(5,150,105,0.5)' : 'linear-gradient(135deg, #059669 0%, #047857 100%)', color: 'white', fontWeight: '900', borderRadius: '14px', border: 'none', fontSize: '18px', cursor: isLoading || players.length < 2 ? 'not-allowed' : 'pointer', minHeight: '48px', boxShadow: '0 6px 16px rgba(5,150,105,0.25)' }}
           >
             {isLoading
-              ? 'Starting...'
+              ? '⏳ Starting...'
               : players.length < 2
-              ? `Need ${2 - players.length} more player${2 - players.length === 1 ? '' : 's'}`
-              : `Start Game →`
+              ? `👥 Need ${2 - players.length} more player${2 - players.length === 1 ? '' : 's'}`
+              : '🚀 Start Game →'
             }
           </button>
         ) : (
-          <div className="text-center py-4 bg-white rounded-xl border border-neutral-light shadow-sm">
-            <LoadingSpinner size="sm" message="Waiting for host to start the game..." />
+          <div style={{ textAlign: 'center', padding: '16px', background: 'white', borderRadius: '12px', border: '1px solid #e8eef1' }}>
+            <p style={{ fontSize: '14px', color: '#1b4332', fontWeight: '600' }}>⏳ Waiting for host to start...</p>
           </div>
         )}
       </div>

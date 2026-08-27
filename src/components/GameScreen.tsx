@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useGameStore, useMyPlayer, useIsMyTurn, useCurrentPlayer, useActivePlayers } from '../store/gameStore'
 import { recordTurn, advanceTurn, getGuessesForRound, getPlayers, getGame, handleOptOut, getTurnsForRound } from '../services/gameService'
-import { PlayerCard } from './PlayerCard'
 import { RangeNarrower, Slider } from './Slider'
 import { ScoreBoardWidget } from './ScoreBoardWidget'
 import { isRoundComplete, clampToRange } from '../utils/gameLogic'
@@ -123,18 +122,20 @@ export function GameScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-light">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)' }}>
       {/* Top bar */}
-      <div className="bg-primary text-white px-4 py-3 flex items-center justify-between shadow-md">
+      <div style={{ background: 'linear-gradient(135deg, #059669 0%, #047857 100%)', color: 'white', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 10px 20px -5px rgba(5,150,105,0.3)' }}>
         <div>
-          <p className="text-white/70 text-xs">Round {round}{game.preset_rounds ? ` of ${game.preset_rounds}` : ''}</p>
-          <p className="font-bold text-lg">
+          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '600' }}>
+            Round {round}{game.preset_rounds ? ` of ${game.preset_rounds}` : ''}
+          </p>
+          <p style={{ fontWeight: '900', fontSize: '20px', marginTop: '2px' }}>
             {isMyTurn ? '🎤 Your turn!' : `🎤 ${currentPlayer?.name}'s turn`}
           </p>
         </div>
         <button
           onClick={() => setShowScores(!showScores)}
-          className="text-white/80 text-sm hover:text-white transition-colors px-2 py-1 rounded-lg hover:bg-white/10"
+          style={{ color: 'rgba(255,255,255,0.8)', fontSize: '14px', background: 'none', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '8px' }}
         >
           🏆 Scores
         </button>
@@ -157,49 +158,90 @@ export function GameScreen() {
         </div>
       )}
 
-      <div className="max-w-lg mx-auto p-4 space-y-4">
+      <div style={{ maxWidth: '512px', margin: '0 auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {/* Turn info banner */}
-        <div className={`rounded-xl px-4 py-3 text-center font-bold text-lg ${
-          isMyTurn
-            ? 'bg-primary/10 text-primary border-2 border-primary/30'
-            : 'bg-white text-neutral-dark border border-neutral-light'
-        }`}>
+        <div style={{
+          borderRadius: '16px',
+          padding: '16px',
+          textAlign: 'center',
+          fontWeight: '700',
+          fontSize: '17px',
+          background: isMyTurn ? 'linear-gradient(135deg,rgba(5,150,105,0.15) 0%,rgba(132,204,22,0.1) 100%)' : 'white',
+          color: isMyTurn ? '#059669' : '#1b4332',
+          border: isMyTurn ? '2px solid #059669' : '1px solid #e8eef1',
+          boxShadow: isMyTurn ? '0 4px 12px rgba(5,150,105,0.15)' : '0 1px 2px rgba(0,0,0,0.05)',
+        }}>
           {isMyTurn
             ? '🎤 Ask a question to narrow down your number!'
-            : `Waiting for ${currentPlayer?.name} to ask their question...`
+            : `⏳ Waiting for ${currentPlayer?.name}...`
           }
         </div>
 
         {/* Other players' numbers */}
         <div>
-          <h2 className="text-sm font-bold text-neutral-dark/60 uppercase tracking-wide mb-3">
+          <h2 style={{ fontSize: '12px', fontWeight: '700', color: 'rgba(27,67,50,0.6)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '12px' }}>
             Other players' numbers
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             {allPlayersWithoutMe.map(p => (
-              <PlayerCard
-                key={p.id}
-                player={p}
-                showNumber
-                isCurrentTurn={p.id === currentPlayer?.id}
-                isMe={false}
-              />
+              <div key={p.id} style={{
+                borderRadius: '16px',
+                border: p.id === currentPlayer?.id ? '2px solid #059669' : '2px solid #e8eef1',
+                padding: '16px',
+                background: p.id === currentPlayer?.id ? 'linear-gradient(135deg,rgba(5,150,105,0.1) 0%,rgba(132,204,22,0.05) 100%)' : 'white',
+                boxShadow: p.id === currentPlayer?.id ? '0 8px 16px rgba(5,150,105,0.15)' : '0 2px 4px rgba(0,0,0,0.05)',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                  <div style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '50%',
+                    background: p.id === currentPlayer?.id ? '#059669' : 'rgba(27,67,50,0.2)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                    fontWeight: '900',
+                    color: 'white',
+                    flexShrink: 0,
+                    boxShadow: p.id === currentPlayer?.id ? '0 4px 12px rgba(5,150,105,0.3)' : '0 2px 4px rgba(0,0,0,0.1)',
+                  }}>
+                    {p.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <span style={{ fontWeight: '700', color: '#1b4332' }}>{p.name}</span>
+                    {p.id === currentPlayer?.id && (
+                      <p style={{ fontSize: '10px', color: '#059669', fontWeight: '600', marginTop: '2px' }}>🎤 Asking...</p>
+                    )}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '12px', color: 'rgba(27,67,50,0.6)', fontWeight: '500' }}>Number</span>
+                  <span style={{ fontSize: '28px', fontWeight: '900', color: '#059669' }}>
+                    {p.assigned_number === 0 ? '?' : p.assigned_number}
+                  </span>
+                </div>
+              </div>
             ))}
           </div>
         </div>
 
         {/* My guess range (narrower) */}
-        <div className={`bg-white rounded-2xl border-2 p-4 shadow-sm ${
-          isMyTurn ? 'border-primary' : 'border-neutral-light'
-        }`}>
-          <div className="flex items-center justify-between mb-4">
+        <div style={{
+          background: isMyTurn ? 'linear-gradient(135deg,rgba(5,150,105,0.08) 0%,rgba(132,204,22,0.05) 100%)' : 'white',
+          borderRadius: '16px',
+          border: isMyTurn ? '2px solid #059669' : '1px solid #e8eef1',
+          padding: '16px',
+          boxShadow: isMyTurn ? '0 8px 16px rgba(5,150,105,0.1)' : '0 2px 4px rgba(0,0,0,0.05)',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <div>
-              <h2 className="font-bold text-neutral-dark">Your guess</h2>
-              <p className="text-xs text-neutral-dark/50">
-                {isMyTurn ? 'Narrow bounds, then set your guess' : 'Locked — not your turn'}
+              <h2 style={{ fontWeight: '700', color: '#1b4332' }}>Your Guess</h2>
+              <p style={{ fontSize: '12px', color: 'rgba(27,67,50,0.5)', fontWeight: '500' }}>
+                {isMyTurn ? '🎯 Drag to narrow your range' : '🔒 Locked — not your turn'}
               </p>
             </div>
-            <p className="text-xs text-neutral-dark/50">Your number is hidden 🔒</p>
+            <p style={{ fontSize: '12px', color: 'rgba(27,67,50,0.5)', fontWeight: '500' }}>Your number hidden 🔐</p>
           </div>
 
           <RangeNarrower
@@ -226,18 +268,18 @@ export function GameScreen() {
             <button
               onClick={handleReady}
               disabled={isLoading}
-              className="flex-1 py-4 bg-primary text-white font-bold rounded-xl text-base hover:bg-primary-dark active:scale-95 transition-all disabled:opacity-50 touch-target"
+              style={{ flex: 1, padding: '16px', background: isLoading ? 'rgba(5,150,105,0.5)' : 'linear-gradient(135deg, #059669 0%, #047857 100%)', color: 'white', fontWeight: '900', borderRadius: '14px', border: 'none', fontSize: '16px', cursor: isLoading ? 'not-allowed' : 'pointer', minHeight: '48px', boxShadow: '0 6px 20px rgba(5,150,105,0.3)' }}
             >
-              {isLoading ? 'Advancing...' : 'Done — Next Player →'}
+              {isLoading ? '⏳ Advancing...' : '✅ Done — Next Player →'}
             </button>
           )}
 
           {/* Opt-out button always visible */}
           <button
             onClick={() => setIsOptingOut(true)}
-            className="px-4 py-4 bg-white border-2 border-accent/30 text-accent font-bold rounded-xl text-sm hover:bg-accent/5 active:scale-95 transition-all touch-target"
+            style={{ padding: '16px', background: 'white', color: '#d97706', fontWeight: '700', borderRadius: '14px', border: '2px solid #fde68a', fontSize: '14px', cursor: 'pointer', minHeight: '48px', boxShadow: '0 4px 12px rgba(255,224,130,0.2)' }}
           >
-            Opt Out
+            🚪 Opt Out
           </button>
         </div>
 

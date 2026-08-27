@@ -94,23 +94,27 @@ export default function AppWrapper() {
 
   // Landing page
   return (
-    <div className="min-h-screen bg-neutral-light flex items-center justify-center p-4">
-      <div className="w-full max-w-sm text-center">
-        <div className="mb-10">
-          <p className="text-6xl mb-4">🎯</p>
-          <h1 className="text-4xl font-black text-primary">Number Game</h1>
-          <p className="text-neutral-dark/60 mt-2 text-lg">
-            Guess your secret number before anyone else!
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)' }}>
+      <style>{`
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+      `}</style>
+      <div className="w-full max-w-sm text-center" style={{ animation: 'slideUp 0.6s ease-out' }}>
+        <div className="mb-12">
+          <p style={{ fontSize: '64px', marginBottom: '16px', display: 'block', animation: 'bounce 2s infinite' }}>🎯</p>
+          <h1 style={{ fontSize: '40px', fontWeight: '900', color: '#059669', marginBottom: '8px' }}>Number Game</h1>
+          <p style={{ color: 'rgba(27,67,50,0.7)', marginTop: '12px', fontSize: '18px', lineHeight: '1.5' }}>
+            Guess your secret number<br/>before anyone else!
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <button
             onClick={() => {
               window.location.hash = '#host'
               setView('host')
             }}
-            className="w-full py-5 bg-primary text-white font-black text-xl rounded-2xl hover:bg-primary-dark active:scale-95 transition-all shadow-lg touch-target"
+            style={{ width: '100%', padding: '18px', background: 'linear-gradient(135deg, #059669 0%, #047857 100%)', color: 'white', fontWeight: '900', fontSize: '20px', borderRadius: '16px', border: 'none', cursor: 'pointer', boxShadow: '0 10px 25px rgba(5,150,105,0.3)', minHeight: '52px' }}
           >
             🏠 Host a Game
           </button>
@@ -119,14 +123,14 @@ export default function AppWrapper() {
               window.location.hash = '#join'
               setView('join')
             }}
-            className="w-full py-5 bg-white text-primary font-black text-xl rounded-2xl border-2 border-primary hover:bg-primary/5 active:scale-95 transition-all shadow-sm touch-target"
+            style={{ width: '100%', padding: '18px', background: 'white', color: '#059669', fontWeight: '900', fontSize: '20px', borderRadius: '16px', border: '2px solid #059669', cursor: 'pointer', boxShadow: '0 8px 20px rgba(5,150,105,0.15)', minHeight: '52px' }}
           >
             🎮 Join a Game
           </button>
         </div>
 
-        <p className="mt-8 text-neutral-dark/40 text-sm">
-          Play with family over Zoom or in person 🎉
+        <p style={{ marginTop: '40px', color: 'rgba(27,67,50,0.4)', fontSize: '14px', fontWeight: '500' }}>
+          Perfect for family game nights 🎉
         </p>
       </div>
     </div>
