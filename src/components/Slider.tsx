@@ -128,58 +128,133 @@ export function RangeNarrower({
   }
 
   return (
-    <div className="space-y-5">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Visual track diagram */}
-      <div className="relative h-10 mx-1">
+      <div style={{ position: 'relative', height: '40px', margin: '0 4px' }}>
         {/* Full-range track */}
-        <div className="absolute top-1/2 left-0 right-0 h-3 bg-neutral-light rounded-full -translate-y-1/2" />
+        <div style={{
+          position: 'absolute',
+          top: '50%',
+          left: 0,
+          right: 0,
+          height: '12px',
+          background: '#e8eef1',
+          borderRadius: '6px',
+          transform: 'translateY(-50%)',
+        }} />
         {/* Narrowed band */}
-        <div
-          className="absolute top-1/2 h-3 bg-primary/25 rounded-full -translate-y-1/2"
-          style={{ left: `${pctLeft}%`, width: `${pctRight - pctLeft}%` }}
-        />
+        <div style={{
+          position: 'absolute',
+          top: '50%',
+          height: '12px',
+          background: 'rgba(5,150,105,0.2)',
+          borderRadius: '6px',
+          transform: 'translateY(-50%)',
+          left: `${pctLeft}%`,
+          width: `${pctRight - pctLeft}%`,
+        }} />
         {/* Range end markers */}
-        <div
-          className="absolute top-1/2 w-3 h-3 bg-primary/60 rounded-full -translate-y-1/2 -translate-x-1/2"
-          style={{ left: `${pctLeft}%` }}
-        />
-        <div
-          className="absolute top-1/2 w-3 h-3 bg-primary/60 rounded-full -translate-y-1/2 -translate-x-1/2"
-          style={{ left: `${pctRight}%` }}
-        />
+        <div style={{
+          position: 'absolute',
+          top: '50%',
+          width: '12px',
+          height: '12px',
+          background: 'rgba(5,150,105,0.6)',
+          borderRadius: '50%',
+          transform: 'translate(-50%, -50%)',
+          left: `${pctLeft}%`,
+        }} />
+        <div style={{
+          position: 'absolute',
+          top: '50%',
+          width: '12px',
+          height: '12px',
+          background: 'rgba(5,150,105,0.6)',
+          borderRadius: '50%',
+          transform: 'translate(-50%, -50%)',
+          left: `${pctRight}%`,
+        }} />
         {/* Guess marker */}
-        <div
-          className="absolute top-1/2 w-5 h-5 bg-primary rounded-full -translate-y-1/2 -translate-x-1/2 shadow border-2 border-white"
-          style={{ left: `${pctGuess}%` }}
-        />
+        <div style={{
+          position: 'absolute',
+          top: '50%',
+          width: '20px',
+          height: '20px',
+          background: '#059669',
+          borderRadius: '50%',
+          transform: 'translate(-50%, -50%)',
+          left: `${pctGuess}%`,
+          boxShadow: '0 2px 8px rgba(5,150,105,0.4)',
+          border: '3px solid white',
+        }} />
         {/* Axis labels */}
-        <span className="absolute top-full mt-1 left-0 text-xs text-neutral-dark/40">{globalMin}</span>
-        <span className="absolute top-full mt-1 right-0 text-xs text-neutral-dark/40">{globalMax}</span>
+        <span style={{ position: 'absolute', top: '100%', left: 0, fontSize: '12px', color: 'rgba(27,67,50,0.4)', marginTop: '4px' }}>
+          {globalMin}
+        </span>
+        <span style={{ position: 'absolute', top: '100%', right: 0, fontSize: '12px', color: 'rgba(27,67,50,0.4)', marginTop: '4px' }}>
+          {globalMax}
+        </span>
       </div>
 
       {/* Lower bound stepper */}
-      <div className="flex items-center gap-3">
-        <span className="text-xs font-semibold text-neutral-dark/60 w-24 shrink-0">Lower bound</span>
-        <div className="flex items-center gap-2 flex-1">
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <span style={{ fontSize: '13px', fontWeight: '600', color: 'rgba(27,67,50,0.7)', width: '96px', flexShrink: 0 }}>
+          Lower bound
+        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
           <button
             onClick={() => adjustMin(-1)}
             disabled={disabled || rangeMin <= globalMin}
-            className="w-11 h-11 rounded-xl bg-neutral-light text-neutral-dark font-black text-xl disabled:opacity-30 active:scale-95 transition-all touch-target flex items-center justify-center select-none"
-          >−</button>
-          <span className="flex-1 text-center text-2xl font-black text-primary">{rangeMin}</span>
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '12px',
+              background: '#f3f4f6',
+              color: '#1b4332',
+              fontWeight: '900',
+              fontSize: '18px',
+              border: 'none',
+              cursor: disabled || rangeMin <= globalMin ? 'not-allowed' : 'pointer',
+              opacity: (disabled || rangeMin <= globalMin) ? 0.3 : 1,
+              transition: 'all 150ms',
+            }}
+            onMouseDown={e => e.currentTarget.style.transform = 'scale(0.95)'}
+            onMouseUp={e => e.currentTarget.style.transform = ''}
+          >
+            −
+          </button>
+          <span style={{ flex: 1, textAlign: 'center', fontSize: '24px', fontWeight: '900', color: '#059669' }}>
+            {rangeMin}
+          </span>
           <button
             onClick={() => adjustMin(+1)}
             disabled={disabled || rangeMin >= rangeMax - 1}
-            className="w-11 h-11 rounded-xl bg-neutral-light text-neutral-dark font-black text-xl disabled:opacity-30 active:scale-95 transition-all touch-target flex items-center justify-center select-none"
-          >+</button>
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '12px',
+              background: '#f3f4f6',
+              color: '#1b4332',
+              fontWeight: '900',
+              fontSize: '18px',
+              border: 'none',
+              cursor: disabled || rangeMin >= rangeMax - 1 ? 'not-allowed' : 'pointer',
+              opacity: (disabled || rangeMin >= rangeMax - 1) ? 0.3 : 1,
+              transition: 'all 150ms',
+            }}
+            onMouseDown={e => e.currentTarget.style.transform = 'scale(0.95)'}
+            onMouseUp={e => e.currentTarget.style.transform = ''}
+          >
+            +
+          </button>
         </div>
       </div>
 
       {/* Guess slider */}
       <div>
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-semibold text-neutral-dark">My guess</span>
-          <span className="text-3xl font-black text-primary">{currentGuess}</span>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+          <span style={{ fontSize: '14px', fontWeight: '600', color: '#1b4332' }}>My guess</span>
+          <span style={{ fontSize: '32px', fontWeight: '900', color: '#059669' }}>{currentGuess}</span>
         </div>
         <input
           type="range"
@@ -188,35 +263,78 @@ export function RangeNarrower({
           value={currentGuess}
           disabled={disabled}
           onChange={e => onGuessChange(Number(e.target.value))}
-          className="w-full h-2 rounded-full bg-neutral-light appearance-none cursor-pointer disabled:cursor-not-allowed"
-          style={{ touchAction: 'none' }}
+          style={{
+            width: '100%',
+            height: '8px',
+            borderRadius: '4px',
+            background: '#e8eef1',
+            outline: 'none',
+            cursor: disabled ? 'not-allowed' : 'pointer',
+            opacity: disabled ? 0.5 : 1,
+          }}
         />
-        <div className="flex justify-between text-xs text-neutral-dark/40 mt-1">
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'rgba(27,67,50,0.5)', marginTop: '4px' }}>
           <span>{rangeMin}</span>
           <span>{rangeMax}</span>
         </div>
       </div>
 
       {/* Upper bound stepper */}
-      <div className="flex items-center gap-3">
-        <span className="text-xs font-semibold text-neutral-dark/60 w-24 shrink-0">Upper bound</span>
-        <div className="flex items-center gap-2 flex-1">
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <span style={{ fontSize: '13px', fontWeight: '600', color: 'rgba(27,67,50,0.7)', width: '96px', flexShrink: 0 }}>
+          Upper bound
+        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
           <button
             onClick={() => adjustMax(-1)}
             disabled={disabled || rangeMax <= rangeMin + 1}
-            className="w-11 h-11 rounded-xl bg-neutral-light text-neutral-dark font-black text-xl disabled:opacity-30 active:scale-95 transition-all touch-target flex items-center justify-center select-none"
-          >−</button>
-          <span className="flex-1 text-center text-2xl font-black text-primary">{rangeMax}</span>
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '12px',
+              background: '#f3f4f6',
+              color: '#1b4332',
+              fontWeight: '900',
+              fontSize: '18px',
+              border: 'none',
+              cursor: disabled || rangeMax <= rangeMin + 1 ? 'not-allowed' : 'pointer',
+              opacity: (disabled || rangeMax <= rangeMin + 1) ? 0.3 : 1,
+              transition: 'all 150ms',
+            }}
+            onMouseDown={e => e.currentTarget.style.transform = 'scale(0.95)'}
+            onMouseUp={e => e.currentTarget.style.transform = ''}
+          >
+            −
+          </button>
+          <span style={{ flex: 1, textAlign: 'center', fontSize: '24px', fontWeight: '900', color: '#059669' }}>
+            {rangeMax}
+          </span>
           <button
             onClick={() => adjustMax(+1)}
             disabled={disabled || rangeMax >= globalMax}
-            className="w-11 h-11 rounded-xl bg-neutral-light text-neutral-dark font-black text-xl disabled:opacity-30 active:scale-95 transition-all touch-target flex items-center justify-center select-none"
-          >+</button>
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '12px',
+              background: '#f3f4f6',
+              color: '#1b4332',
+              fontWeight: '900',
+              fontSize: '18px',
+              border: 'none',
+              cursor: disabled || rangeMax >= globalMax ? 'not-allowed' : 'pointer',
+              opacity: (disabled || rangeMax >= globalMax) ? 0.3 : 1,
+              transition: 'all 150ms',
+            }}
+            onMouseDown={e => e.currentTarget.style.transform = 'scale(0.95)'}
+            onMouseUp={e => e.currentTarget.style.transform = ''}
+          >
+            +
+          </button>
         </div>
       </div>
 
       {disabled && (
-        <p className="text-center text-xs text-neutral-dark/40 italic">
+        <p style={{ textAlign: 'center', fontSize: '12px', color: 'rgba(27,67,50,0.4)', fontStyle: 'italic' }}>
           🔒 Locked — not your turn
         </p>
       )}

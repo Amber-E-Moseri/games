@@ -29,6 +29,12 @@ export function GameScreen() {
   const globalMin = game?.number_range_min ?? 1
   const globalMax = game?.number_range_max ?? 100
 
+  // Fetch fresh player data on mount so assigned_number is always current
+  useEffect(() => {
+    if (!game?.id) return
+    getPlayers(game.id).then(setPlayers).catch(() => {})
+  }, [game?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Sync turn progress from DB on mount and each new round
   useEffect(() => {
     if (!game) return
@@ -143,15 +149,15 @@ export function GameScreen() {
 
       {/* Score overlay */}
       {showScores && (
-        <div className="absolute inset-0 bg-black/40 z-50 flex items-end" onClick={() => setShowScores(false)}>
-          <div className="w-full max-w-md mx-auto p-4" onClick={e => e.stopPropagation()}>
+        <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 50, display: 'flex', alignItems: 'flex-end' }} onClick={() => setShowScores(false)}>
+          <div style={{ width: '100%', maxWidth: '512px', margin: '0 auto', padding: '16px' }} onClick={e => e.stopPropagation()}>
             <ScoreBoardWidget
               players={players}
               myPlayerId={myPlayerId}
               currentRound={round}
               totalRounds={game.preset_rounds}
             />
-            <button onClick={() => setShowScores(false)} className="w-full mt-3 py-3 bg-white rounded-xl font-bold text-neutral-dark">
+            <button onClick={() => setShowScores(false)} style={{ width: '100%', marginTop: '12px', padding: '14px', background: 'white', borderRadius: '12px', fontWeight: '700', color: '#1b4332', border: 'none', cursor: 'pointer', fontSize: '15px' }}>
               Close
             </button>
           </div>
@@ -257,13 +263,13 @@ export function GameScreen() {
         </div>
 
         {error && (
-          <div className="bg-accent/10 text-accent rounded-xl px-4 py-3 text-sm font-medium">
+          <div style={{ background: 'rgba(217,119,6,0.1)', color: '#b45309', borderRadius: '12px', padding: '12px 16px', fontSize: '14px', fontWeight: '500' }}>
             ⚠️ {error}
           </div>
         )}
 
         {/* Action buttons */}
-        <div className="flex gap-3">
+        <div style={{ display: 'flex', gap: '12px' }}>
           {isMyTurn && (
             <button
               onClick={handleReady}
@@ -284,22 +290,26 @@ export function GameScreen() {
         </div>
 
         {/* Turn progress */}
-        <div className="bg-white rounded-xl border border-neutral-light p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-neutral-dark/60 uppercase tracking-wide">Turn progress</span>
-            <span className="text-xs text-neutral-dark/40">{turnsTakenThisRound}/{activePlayers.length} done</span>
+        <div style={{ background: 'white', borderRadius: '12px', border: '1px solid #e8eef1', padding: '12px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <span style={{ fontSize: '11px', fontWeight: '700', color: 'rgba(27,67,50,0.6)', textTransform: 'uppercase', letterSpacing: '1px' }}>Turn progress</span>
+            <span style={{ fontSize: '11px', color: 'rgba(27,67,50,0.4)' }}>{turnsTakenThisRound}/{activePlayers.length} done</span>
           </div>
-          <div className="flex gap-1">
+          <div style={{ display: 'flex', gap: '4px' }}>
             {activePlayers.map((p) => {
               const hasTaken = localTurns.some(t => t.round === round && t.player_id === p.id)
               const isCurrent = p.id === currentPlayer?.id
               return (
                 <div
                   key={p.id}
-                  className={`flex-1 h-2 rounded-full transition-all ${
-                    hasTaken ? 'bg-primary' : isCurrent ? 'bg-secondary' : 'bg-neutral-light'
-                  }`}
                   title={p.name}
+                  style={{
+                    flex: 1,
+                    height: '8px',
+                    borderRadius: '4px',
+                    background: hasTaken ? '#059669' : isCurrent ? '#84cc16' : '#e8eef1',
+                    transition: 'background 300ms',
+                  }}
                 />
               )
             })}
@@ -318,13 +328,13 @@ export function GameScreen() {
 
       {/* Opt-out confirmation modal */}
       {isOptingOut && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
-            <h2 className="text-xl font-black text-neutral-dark mb-2">Opt Out?</h2>
-            <p className="text-neutral-dark/70 text-sm mb-4">
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          <div style={{ background: 'white', borderRadius: '20px', padding: '24px', maxWidth: '400px', width: '100%', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+            <h2 style={{ fontSize: '22px', fontWeight: '900', color: '#1b4332', marginBottom: '8px' }}>Opt Out?</h2>
+            <p style={{ color: 'rgba(27,67,50,0.7)', fontSize: '14px', marginBottom: '20px' }}>
               Submit your final guess and leave the game. If your guess is the closest, you still win this round!
             </p>
-            <div className="mb-4">
+            <div style={{ marginBottom: '20px' }}>
               <Slider
                 min={globalMin}
                 max={globalMax}
@@ -334,19 +344,19 @@ export function GameScreen() {
                 showRange={false}
               />
             </div>
-            <div className="flex gap-3">
+            <div style={{ display: 'flex', gap: '12px' }}>
               <button
                 onClick={() => setIsOptingOut(false)}
-                className="flex-1 py-3 bg-neutral-light text-neutral-dark font-bold rounded-xl hover:bg-neutral-light/70 active:scale-95 transition-all"
+                style={{ flex: 1, padding: '14px', background: '#f3f4f6', color: '#1b4332', fontWeight: '700', borderRadius: '12px', border: 'none', fontSize: '15px', cursor: 'pointer' }}
               >
                 Stay In
               </button>
               <button
                 onClick={handleOptOutSubmit}
                 disabled={isLoading}
-                className="flex-1 py-3 bg-accent text-white font-bold rounded-xl hover:bg-accent-dark active:scale-95 transition-all disabled:opacity-50"
+                style={{ flex: 1, padding: '14px', background: '#d97706', color: 'white', fontWeight: '700', borderRadius: '12px', border: 'none', fontSize: '15px', cursor: isLoading ? 'not-allowed' : 'pointer', opacity: isLoading ? 0.5 : 1 }}
               >
-                {isLoading ? 'Opting out...' : 'Opt Out'}
+                {isLoading ? 'Opting out...' : '🚪 Opt Out'}
               </button>
             </div>
           </div>
